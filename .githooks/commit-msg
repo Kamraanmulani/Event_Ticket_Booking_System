@@ -1,0 +1,19 @@
+#!/bin/sh
+# Rejects a commit whose message has no AI co-author trailer.
+# The assessment requires "Co-authored-by: <AI tool>" on every commit made with AI help.
+# Enable with: git config core.hooksPath .githooks
+
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+
+# let merge, revert and fixup commits through
+case "$first_line" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+
+if ! grep -qiE '^Co-authored-by: .+ <.+>' "$msg_file"; then
+  echo "Commit rejected: missing the 'Co-authored-by' trailer." >&2
+  echo "Add two empty lines and then, for example:" >&2
+  echo "  Co-authored-by: Claude <noreply@anthropic.com>" >&2
+  exit 1
+fi

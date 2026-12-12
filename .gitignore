@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# environment (keep the examples)
+.env
+.env.*
+!.env.example
+
+# build output and test output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local Claude settings
+.claude/settings.local.json
+
+# private planning notes (the prompts themselves stay tracked)
+plan/README.md
+plan
