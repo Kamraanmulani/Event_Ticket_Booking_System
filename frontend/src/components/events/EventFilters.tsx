@@ -57,8 +57,9 @@ export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) 
       >
         <DebouncedField label="Venue" {...text('venue')} />
         <CategorySelect
+          emptyLabel="All categories"
           value={filters.category}
-          onChange={(value) => onChange('category', value)}
+          onChange={(event) => onChange('category', event.target.value)}
         />
         <FormField label="From date" {...date('from')} />
         <FormField label="To date" {...date('to')} />

@@ -5,6 +5,7 @@ import { AdminEventsPage } from './pages/AdminEventsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
+import { NewEventPage } from './pages/NewEventPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminRoute } from './routes/AdminRoute';
@@ -27,6 +28,7 @@ export function App() {
           </Route>
           <Route element={<AdminRoute />}>
             <Route path="admin/events" element={<AdminEventsPage />} />
+            <Route path="admin/events/new" element={<NewEventPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
