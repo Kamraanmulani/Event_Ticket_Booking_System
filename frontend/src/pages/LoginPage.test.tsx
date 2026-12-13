@@ -58,7 +58,10 @@ const heading = (name: string) => screen.findByRole('heading', { name });
 
 describe('after logging in', () => {
   beforeEach(() => {
-    fetchMock.mockResolvedValue(jsonResponse({ token: 'abc', user: normalUser }));
+    // Only the login call gets a session; the events page then asks for its list.
+    fetchMock.mockImplementation(async (url) =>
+      jsonResponse(String(url).endsWith('/login') ? { token: 'abc', user: normalUser } : []),
+    );
   });
 
   it('goes to the events dashboard', async () => {
