@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { isValidObjectId, Types } from 'mongoose';
 import { BookingModel, BookingStatus } from '../models/booking.model';
 
 export interface BookingRepository {
@@ -16,6 +16,7 @@ export interface NewBooking {
 export interface StoredBooking extends NewBooking {
   status: BookingStatus;
   bookedAt: Date;
+  cancelledAt?: Date;
 }
 
 /** The part of booking storage that making a booking needs. */
@@ -30,6 +31,9 @@ export interface BookingStore {
 export interface BookingLedger {
   /** Newest first. */
   findByUser(userId: string): Promise<StoredBooking[]>;
+  findById(id: string): Promise<StoredBooking | null>;
+  /** Returns null unless the booking was still confirmed. */
+  markCancelled(id: string, cancelledAt: Date): Promise<StoredBooking | null>;
 }
 
 const toStoredBooking = (doc: InstanceType<typeof BookingModel>): StoredBooking => ({
@@ -40,6 +44,7 @@ const toStoredBooking = (doc: InstanceType<typeof BookingModel>): StoredBooking 
   totalPrice: doc.totalPrice,
   status: doc.status,
   bookedAt: doc.bookedAt,
+  cancelledAt: doc.cancelledAt ?? undefined,
 });
 
 export class MongoBookingRepository implements BookingRepository, BookingStore, BookingLedger {
@@ -57,6 +62,7 @@ export class MongoBookingRepository implements BookingRepository, BookingStore, 
   }
 
   async findById(id: string) {
+    if (!isValidObjectId(id)) return null;
     const doc = await BookingModel.findById(id);
     return doc ? toStoredBooking(doc) : null;
   }
@@ -64,5 +70,15 @@ export class MongoBookingRepository implements BookingRepository, BookingStore, 
   async findByUser(userId: string) {
     const docs = await BookingModel.find({ user: userId }).sort({ bookedAt: -1, _id: -1 });
     return docs.map(toStoredBooking);
+  }
+
+  async markCancelled(id: string, cancelledAt: Date) {
+    // Filtering on the status makes this atomic: only one of two cancellations can match.
+    const doc = await BookingModel.findOneAndUpdate(
+      { _id: id, status: 'confirmed' },
+      { status: 'cancelled', cancelledAt },
+      { new: true },
+    );
+    return doc ? toStoredBooking(doc) : null;
   }
 }
