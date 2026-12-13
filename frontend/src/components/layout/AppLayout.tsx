@@ -1,7 +1,10 @@
 import { Link, Outlet } from 'react-router';
+import { useRouteFocus } from '../../hooks/useRouteFocus';
 import { NavBar } from './NavBar';
 
 export function AppLayout() {
+  const main = useRouteFocus<HTMLElement>();
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -24,7 +27,12 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 py-10 sm:px-6 sm:py-14">
+      <main
+        ref={main}
+        id="main"
+        tabIndex={-1}
+        className="outline-none mx-auto w-full max-w-page flex-1 px-4 py-10 sm:px-6 sm:py-14"
+      >
         <Outlet />
       </main>
     </div>
