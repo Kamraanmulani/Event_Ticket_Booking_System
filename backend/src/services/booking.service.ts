@@ -8,6 +8,9 @@ export interface BookingRequest {
   tickets: number;
 }
 
+// Rounded in cents, because 19.99 * 3 is 59.97000000000001 in floating point.
+const totalPriceOf = (price: number, tickets: number) => Math.round(price * 100 * tickets) / 100;
+
 export class BookingService {
   constructor(
     private readonly seats: SeatInventory,
@@ -25,8 +28,8 @@ export class BookingService {
       userId,
       eventId,
       tickets,
-      // Price as it was at the instant the seats were taken, rounded to whole cents.
-      totalPrice: Math.round(event.price * 100 * tickets) / 100,
+      // event is as it was at the instant the seats were taken, so this is that price.
+      totalPrice: totalPriceOf(event.price, tickets),
     });
   }
 
