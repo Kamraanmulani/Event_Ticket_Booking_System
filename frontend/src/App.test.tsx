@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { adminUser, concert, confirmedBooking, normalUser } from './test/fixtures';
 import { jsonResponse, mockFetch } from './test/fetchMock';
@@ -11,11 +11,6 @@ beforeEach(() => {
     jsonResponse(String(url).includes('/bookings') ? [confirmedBooking] : [concert]),
   );
 });
-
-const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
-const main = () => screen.getByRole('main');
-const navLink = (name: string) =>
-  within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
 
 describe('page titles', () => {
   it.each([
