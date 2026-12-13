@@ -11,6 +11,7 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     passWithNoTests: true,
     restoreMocks: true,
+    unstubGlobals: true,
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.d.ts'],
