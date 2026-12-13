@@ -1,4 +1,5 @@
-import { ConflictError } from '../errors/app-error';
+import { isValidObjectId } from 'mongoose';
+import { ConflictError, NotFoundError } from '../errors/app-error';
 import { onDuplicateKey } from './duplicate-key';
 import { EventCategory, EventModel } from '../models/event.model';
 
@@ -12,6 +13,8 @@ export interface NewEvent {
   seatsAvailable: number;
 }
 
+export type EventDetails = Omit<NewEvent, 'seatsAvailable'>;
+
 export interface StoredEvent extends NewEvent {
   id: string;
   createdAt: Date;
@@ -21,10 +24,14 @@ export interface StoredEvent extends NewEvent {
 export interface EventRepository {
   findByCode(code: string): Promise<StoredEvent | null>;
   create(event: NewEvent): Promise<StoredEvent>;
+  findById(id: string): Promise<StoredEvent | null>;
+  update(id: string, details: EventDetails): Promise<StoredEvent | null>;
 }
 
 export const eventCodeTakenError = (code: string) =>
   new ConflictError(`An event with code ${code} already exists`, 'EVENT_CODE_TAKEN');
+
+export const eventNotFoundError = () => new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
 
 const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
   id: doc.id,
@@ -48,5 +55,22 @@ export class MongoEventRepository implements EventRepository {
   async create(event: NewEvent) {
     const insert = async () => toStoredEvent(await EventModel.create(event));
     return onDuplicateKey(insert, () => eventCodeTakenError(event.code));
+  }
+
+  async findById(id: string) {
+    // A malformed id cannot match anything; without this Mongoose would throw a cast error.
+    if (!isValidObjectId(id)) return null;
+    const doc = await EventModel.findById(id);
+    return doc ? toStoredEvent(doc) : null;
+  }
+
+  async update(id: string, details: EventDetails) {
+    const save = () =>
+      EventModel.findByIdAndUpdate(id, details, { new: true, runValidators: true });
+    const doc = await onDuplicateKey(
+      async () => save(),
+      () => eventCodeTakenError(details.code),
+    );
+    return doc ? toStoredEvent(doc) : null;
   }
 }

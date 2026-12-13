@@ -28,3 +28,6 @@ export const createEventSchema = z.object({
     .int('Seats must be a whole number')
     .min(0, 'Seats cannot be below 0'),
 });
+
+// Same rules as create, minus seats: those change only through add-seats and bookings.
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });

@@ -2,7 +2,7 @@ import { RequestHandler, Router } from 'express';
 import { EventController } from '../controllers/event.controller';
 import { requireAdmin } from '../middleware/require-admin';
 import { validateBody } from '../middleware/validate-body';
-import { createEventSchema } from '../validation/event.schemas';
+import { createEventSchema, updateEventSchema } from '../validation/event.schemas';
 
 export function createEventRouter(controller: EventController, authenticated: RequestHandler) {
   const router = Router();
@@ -10,6 +10,8 @@ export function createEventRouter(controller: EventController, authenticated: Re
   router.use(authenticated);
 
   router.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
+
+  router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
 
   return router;
 }

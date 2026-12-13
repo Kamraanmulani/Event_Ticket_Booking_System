@@ -4,6 +4,10 @@ import { EventService } from '../services/event.service';
 export class EventController {
   constructor(private readonly events: EventService) {}
 
+  update = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.events.update(String(req.params.id), req.body));
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     res.status(201).json(await this.events.create(req.body));
   };
