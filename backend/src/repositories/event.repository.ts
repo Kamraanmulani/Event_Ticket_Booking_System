@@ -1,6 +1,7 @@
 import { isValidObjectId } from 'mongoose';
 import { ConflictError, NotFoundError } from '../errors/app-error';
 import { onDuplicateKey } from './duplicate-key';
+import { buildEventQuery } from './event-query';
 import { EventCategory, EventModel } from '../models/event.model';
 
 export interface NewEvent {
@@ -65,24 +66,7 @@ const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
 
 export class MongoEventRepository implements EventRepository {
   async find(filter: EventFilter) {
-    const { startsAfter, q, venue, category, from, to, minPrice, maxPrice } = filter;
-    // User text is escaped so it is matched literally and cannot inject a pattern.
-    const contains = (text: string) => ({
-      $regex: text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-      $options: 'i',
-    });
-    const docs = await EventModel.find({
-      dateTime: { $gt: startsAfter, ...(from && { $gte: from }), ...(to && { $lte: to }) },
-      ...(q && { name: contains(q) }),
-      ...(venue && { venue: contains(venue) }),
-      ...(category && { category }),
-      ...((minPrice !== undefined || maxPrice !== undefined) && {
-        price: {
-          ...(minPrice !== undefined && { $gte: minPrice }),
-          ...(maxPrice !== undefined && { $lte: maxPrice }),
-        },
-      }),
-    }).sort({ dateTime: 1 });
+    const docs = await EventModel.find(buildEventQuery(filter)).sort({ dateTime: 1 });
     return docs.map(toStoredEvent);
   }
 
