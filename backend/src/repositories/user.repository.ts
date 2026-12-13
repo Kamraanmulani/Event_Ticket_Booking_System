@@ -1,4 +1,5 @@
 import { ConflictError } from '../errors/app-error';
+import { onDuplicateKey } from './duplicate-key';
 import { UserModel, UserRole } from '../models/user.model';
 
 export interface NewUser {
@@ -21,8 +22,6 @@ export interface UserRepository {
 export const emailTakenError = () =>
   new ConflictError('An account with this email already exists', 'EMAIL_TAKEN');
 
-const DUPLICATE_KEY = 11000;
-
 const toStoredUser = (doc: InstanceType<typeof UserModel>): StoredUser => ({
   id: doc.id,
   name: doc.name,
@@ -39,12 +38,7 @@ export class MongoUserRepository implements UserRepository {
   }
 
   async create(user: NewUser) {
-    try {
-      return toStoredUser(await UserModel.create(user));
-    } catch (error) {
-      // Two sign-ups can pass the service's check at once; the unique index catches the loser.
-      if ((error as { code?: number }).code === DUPLICATE_KEY) throw emailTakenError();
-      throw error;
-    }
+    const insert = async () => toStoredUser(await UserModel.create(user));
+    return onDuplicateKey(insert, emailTakenError);
   }
 }

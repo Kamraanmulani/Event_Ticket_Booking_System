@@ -1,4 +1,5 @@
 import { ConflictError } from '../errors/app-error';
+import { onDuplicateKey } from './duplicate-key';
 import { EventCategory, EventModel } from '../models/event.model';
 
 export interface NewEvent {
@@ -25,8 +26,6 @@ export interface EventRepository {
 export const eventCodeTakenError = (code: string) =>
   new ConflictError(`An event with code ${code} already exists`, 'EVENT_CODE_TAKEN');
 
-const DUPLICATE_KEY = 11000;
-
 const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
   id: doc.id,
   code: doc.code,
@@ -47,13 +46,7 @@ export class MongoEventRepository implements EventRepository {
   }
 
   async create(event: NewEvent) {
-    try {
-      return toStoredEvent(await EventModel.create(event));
-    } catch (error) {
-      if ((error as { code?: number }).code === DUPLICATE_KEY) {
-        throw eventCodeTakenError(event.code);
-      }
-      throw error;
-    }
+    const insert = async () => toStoredEvent(await EventModel.create(event));
+    return onDuplicateKey(insert, () => eventCodeTakenError(event.code));
   }
 }
