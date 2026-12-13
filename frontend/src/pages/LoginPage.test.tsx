@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mockFetch } from '../test/fetchMock';
+import { normalUser } from '../test/fixtures';
+import { jsonResponse, mockFetch } from '../test/fetchMock';
 import { renderApp } from '../test/renderApp';
 
 let fetchMock: ReturnType<typeof mockFetch>;
@@ -44,5 +45,43 @@ describe('login form validation', () => {
     // aria-invalid is the form's verdict; toBeInvalid() would add the browser's own email check.
     expect(email()).toHaveAttribute('aria-invalid', 'false');
     expect(password()).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+async function logIn(user: ReturnType<typeof renderApp>) {
+  await user.type(email(), 'asha@example.com');
+  await user.type(password(), 'secret-password');
+  await user.click(submit());
+}
+
+const heading = (name: string) => screen.findByRole('heading', { name });
+
+describe('after logging in', () => {
+  beforeEach(() => {
+    fetchMock.mockResolvedValue(jsonResponse({ token: 'abc', user: normalUser }));
+  });
+
+  it('goes to the events dashboard', async () => {
+    await logIn(renderApp('/login'));
+
+    expect(await heading('Events')).toBeInTheDocument();
+  });
+
+  it('returns to the page the visitor first asked for', async () => {
+    await logIn(renderApp('/bookings'));
+
+    expect(await heading('My bookings')).toBeInTheDocument();
+  });
+
+  it('skips the form for someone already logged in', async () => {
+    renderApp('/login', normalUser);
+
+    expect(await heading('Events')).toBeInTheDocument();
+  });
+
+  it('treats the home address as the dashboard', async () => {
+    renderApp('/', normalUser);
+
+    expect(await heading('Events')).toBeInTheDocument();
   });
 });
