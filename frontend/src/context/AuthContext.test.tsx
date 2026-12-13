@@ -101,3 +101,28 @@ describe('registering', () => {
     expect(result.current.user).toEqual(normalUser);
   });
 });
+
+describe('calling the API while logged in', () => {
+  it('sends the saved token', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValue(jsonResponse([]));
+    const { result } = renderAuth();
+
+    await result.current.api.get('/api/events');
+
+    expect(sentRequest(fetchMock).headers.get('Authorization')).toBe('Bearer abc');
+  });
+
+  it('logs the user out when the API answers 401', async () => {
+    saveSession(session);
+    fetchMock.mockResolvedValue(
+      jsonResponse({ code: 'UNAUTHORIZED', message: 'Token is invalid or has expired' }, 401),
+    );
+    const { result } = renderAuth();
+
+    await act(() => result.current.api.get('/api/events').catch(() => {}));
+
+    expect(result.current.user).toBeNull();
+    expect(localStorage).toHaveLength(0);
+  });
+});
