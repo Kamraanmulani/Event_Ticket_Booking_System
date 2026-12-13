@@ -40,3 +40,21 @@ describe('requests', () => {
     expect(sentRequest(fetchMock).method).toBe('DELETE');
   });
 });
+
+describe('authentication', () => {
+  it('adds the token as a Bearer header', async () => {
+    fetchMock.mockResolvedValue(jsonResponse([]));
+
+    await createApiClient({ baseUrl, getToken: () => 'abc' }).get('/api/events');
+
+    expect(sentRequest(fetchMock).headers.get('Authorization')).toBe('Bearer abc');
+  });
+
+  it('sends no Authorization header without a token', async () => {
+    fetchMock.mockResolvedValue(jsonResponse([]));
+
+    await createApiClient({ baseUrl, getToken: () => null }).get('/api/events');
+
+    expect(sentRequest(fetchMock).headers.has('Authorization')).toBe(false);
+  });
+});
