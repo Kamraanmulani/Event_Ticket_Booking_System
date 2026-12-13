@@ -1,5 +1,5 @@
 import { ConflictError } from '../errors/app-error';
-import { BookingStore, StoredBooking } from '../repositories/booking.repository';
+import { BookingStore, NewBooking, StoredBooking } from '../repositories/booking.repository';
 import { SeatInventory, eventNotFoundError } from '../repositories/event.repository';
 
 export interface BookingRequest {
@@ -20,7 +20,7 @@ export class BookingService {
     const event = await this.seats.reserveSeats(eventId, tickets, this.now());
     if (!event) throw await this.whyNotReserved(eventId);
 
-    return this.bookings.create({
+    return this.saveBooking({
       id: this.bookings.nextId(),
       userId,
       eventId,
@@ -28,6 +28,35 @@ export class BookingService {
       // Price as it was at the instant the seats were taken, rounded to whole cents.
       totalPrice: Math.round(event.price * 100 * tickets) / 100,
     });
+  }
+
+  private async saveBooking(booking: NewBooking): Promise<StoredBooking> {
+    try {
+      return await this.bookings.create(booking);
+    } catch (error) {
+      return this.recoverFailedSave(booking, error);
+    }
+  }
+
+  // There are no transactions here, so the seats taken above are undone by hand.
+  private async recoverFailedSave(booking: NewBooking, error: unknown): Promise<StoredBooking> {
+    let saved: StoredBooking | null;
+    try {
+      saved = await this.bookings.findById(booking.id);
+    } catch {
+      // Unknown outcome: keep the seats taken, because overselling is the worse mistake.
+      console.error('Seats left reserved, cannot tell if the booking was saved', booking);
+      throw error;
+    }
+    // The write succeeded and only its reply was lost, so the booking stands.
+    if (saved) return saved;
+
+    try {
+      await this.seats.releaseSeats(booking.eventId, booking.tickets);
+    } catch (releaseError) {
+      console.error('Could not give back seats for a failed booking', booking, releaseError);
+    }
+    throw error;
   }
 
   /** Only reads to choose the error message; the decision was already made atomically. */
