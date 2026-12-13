@@ -1,0 +1,368 @@
+PASS tests/integration/book-event.test.ts
+  POST /api/events/:id/book
+    √ returns 201 with a confirmed booking for the logged-in user (60 ms)
+    √ reduces seatsAvailable by the number of tickets (18 ms)
+    √ stores the booking (21 ms)
+    √ rounds the total to whole cents (12 ms)
+    √ keeps the old total when the admin changes the price later (48 ms)
+    √ allows booking exactly the seats that are left (20 ms)
+    √ returns 400 when tickets is 0 (18 ms)
+    √ returns 400 when tickets is -1 (14 ms)
+    √ returns 400 when tickets is 1.5 (14 ms)
+    √ returns 400 when tickets is "abc" (13 ms)
+    √ returns 400 when tickets is missing (11 ms)
+    √ returns 409 when asking for more tickets than are left (14 ms)
+    √ returns 409 for an event that has already started (18 ms)
+    √ returns 404 for the unknown event 64b0000000000000000000ff (9 ms)
+    √ returns 404 for the unknown event not-an-id (6 ms)
+    √ returns 401 without a token (10 ms)
+    √ gives the last seats to only one of two simultaneous bookings (17 ms)
+    √ never oversells under a burst of requests (103 ms)
+    √ gives the seats back in the database when the booking cannot be saved (21 ms)
+
+PASS tests/integration/login.test.ts
+  POST /api/auth/login
+    √ returns a token and the user without the password hash (202 ms)
+    √ signs the user id and role with the secret and expiry from the environment (164 ms)
+    √ accepts the email in any letter case (162 ms)
+    √ answers a wrong password and an unknown email with the same 401 (258 ms)
+    √ returns 400 when the email is missing (86 ms)
+    √ returns 400 when the password is missing (101 ms)
+    √ returns 400 when the body is empty (90 ms)
+
+PASS tests/integration/seed.test.ts
+  seedDatabase
+    √ creates an admin and a normal user with the passwords from the environment (342 ms)
+    √ creates 12 future events, three in each category (197 ms)
+    √ includes a couple of nearly full events and exactly one sold out (181 ms)
+    √ can be run again without duplicates and without restoring booked seats (370 ms)
+    √ takes over the admin email if someone registered it first (276 ms)
+    √ refuses to run without ADMIN_EMAIL (11 ms)
+    √ refuses to run without ADMIN_PASSWORD (7 ms)
+    √ refuses to run without DEMO_USER_EMAIL (4 ms)
+    √ refuses to run without DEMO_USER_PASSWORD (5 ms)
+    √ refuses a password shorter than registration would allow (5 ms)
+
+PASS tests/integration/list-events.test.ts
+  GET /api/events
+    √ returns only upcoming events, earliest first (37 ms)
+    √ returns an empty list when there are no events (11 ms)
+    √ returns 401 without a token (12 ms)
+
+PASS tests/integration/api-contract.test.ts
+  API contract
+    √ never puts a password or its hash in any response (391 ms)
+    √ answers get /api/events without a body with 401 as { code, message } (21 ms)
+    √ answers post /api/events without a body with 403 as { code, message } (18 ms)
+    √ answers put /api/events/64b0000000000000000000ff without a body with 400 as { code, message } (12 ms)
+    √ answers delete /api/events/64b0000000000000000000ff without a body with 404 as { code, message } (15 ms)
+    √ answers post /api/events/64b0000000000000000000ff/add-seats without a body with 400 as { code, message } (14 ms)
+    √ answers post /api/events/64b0000000000000000000ff/book without a body with 400 as { code, message } (14 ms)
+    √ answers post /api/bookings/64b0000000000000000000ff/cancel without a body with 404 as { code, message } (17 ms)
+    √ answers post /api/auth/register without a body with 400 as { code, message } (14 ms)
+    √ answers post /api/auth/login without a body with 400 as { code, message } (14 ms)
+    √ hides the details of an unexpected database failure (14 ms)
+
+PASS tests/integration/health.test.ts
+  GET /api/health
+    √ responds 200 with status ok and needs no token (29 ms)
+
+PASS tests/integration/search-events.test.ts
+  GET /api/events/search
+    √ returns every upcoming event, earliest first, when there are no filters (28 ms)
+    √ treats empty parameters as not given (18 ms)
+    √ filters by part of the name in any case (17 ms)
+    √ filters by a name containing regex characters (17 ms)
+    √ filters by regex wildcards as plain text (17 ms)
+    √ filters by part of the venue in any case (21 ms)
+    √ filters by category (19 ms)
+    √ filters by a start date, including that day (30 ms)
+    √ filters by an end date, including that day (25 ms)
+    √ filters by exact date-times (17 ms)
+    √ filters by minimum price (16 ms)
+    √ filters by maximum price (15 ms)
+    √ filters by a price range (17 ms)
+    √ combines filters with AND (27 ms)
+    √ never returns past events, even when the date range reaches back to them (19 ms)
+    √ returns 400 when minPrice is above maxPrice (20 ms)
+    √ returns 400 when from is after to (22 ms)
+    √ returns 400 when from is not a date (17 ms)
+    √ returns 400 when to is an impossible date (10 ms)
+    √ returns 400 when minPrice is not a number (23 ms)
+    √ returns 400 when maxPrice is negative (16 ms)
+    √ returns 400 when category is unknown (21 ms)
+    √ returns 400 when a parameter is repeated (18 ms)
+    √ returns 400 when a parameter name is unknown (15 ms)
+    √ returns 401 without a token (13 ms)
+
+PASS tests/integration/register.test.ts
+  POST /api/auth/register
+    √ returns 201 and the new user without the password or its hash (150 ms)
+    √ stores a bcrypt hash, never the plain password (259 ms)
+    √ returns 409 for a duplicate email, whatever its letter case (131 ms)
+    √ lets only one of two simultaneous registrations with the same email succeed (86 ms)
+    √ returns 400 when the name is missing (16 ms)
+    √ returns 400 when the name is blank (11 ms)
+    √ returns 400 when the email is missing (10 ms)
+    √ returns 400 when the email is invalid (20 ms)
+    √ returns 400 when the password is missing (21 ms)
+    √ returns 400 when the password is shorter than 8 characters (17 ms)
+    √ returns 400 when the password is longer than 72 bytes (19 ms)
+    √ returns 400 in the same error format for malformed JSON (22 ms)
+    √ creates a USER even when the body asks for the ADMIN role (129 ms)
+
+PASS tests/integration/delete-event.test.ts
+  DELETE /api/events/:id
+    √ deletes an event without bookings and returns 204 (30 ms)
+    √ returns 409 and keeps the event while it has a confirmed booking (20 ms)
+    √ returns 409 while a booking has taken seats but is not saved yet (18 ms)
+    √ can delete again once those seats are given back (19 ms)
+    √ allows deleting when every booking is cancelled, and keeps those records (24 ms)
+    √ returns 404 for the unknown id 64b0000000000000000000ff (10 ms)
+    √ returns 404 for the unknown id not-an-id (8 ms)
+    √ returns 403 to a normal user and 401 without a token (19 ms)
+
+PASS tests/integration/my-bookings.test.ts
+  GET /api/bookings/me
+    √ returns only the logged-in user's bookings, newest first (38 ms)
+    √ includes the details of each event (30 ms)
+    √ returns event as null when the event was deleted (27 ms)
+    √ returns an empty list when there are no bookings (13 ms)
+    √ returns 401 without a token (8 ms)
+
+PASS tests/unit/auth.service.test.ts
+  AuthService.register
+    √ saves a hash of the password and returns the user without it (169 ms)
+    √ rejects an email that is already registered (80 ms)
+  AuthService.login
+    √ returns a verifiable token for correct credentials (185 ms)
+    √ rejects a wrong password (181 ms)
+    √ still compares a password for an unknown email, so timing does not reveal it (103 ms)
+
+PASS tests/integration/add-seats.test.ts
+  POST /api/events/:id/add-seats
+    √ adds the seats and returns the event with the new total (67 ms)
+    √ counts every one of several simultaneous additions (76 ms)
+    √ returns 400 and changes nothing when seats is 0 (25 ms)
+    √ returns 400 and changes nothing when seats is negative (22 ms)
+    √ returns 400 and changes nothing when seats is a fraction (19 ms)
+    √ returns 400 and changes nothing when seats is a string (47 ms)
+    √ returns 400 and changes nothing when seats is missing (32 ms)
+    √ returns 404 for the unknown id 64b0000000000000000000ff (20 ms)
+    √ returns 404 for the unknown id not-an-id (11 ms)
+    √ returns 403 to a normal user and 401 without a token (20 ms)
+
+PASS tests/integration/cancel-booking.test.ts
+  POST /api/bookings/:id/cancel
+    √ marks the booking cancelled and returns it (116 ms)
+    √ returns exactly the cancelled tickets to seatsAvailable (70 ms)
+    √ returns 403 to another user and changes nothing (41 ms)
+    √ returns 403 to an admin who did not make it and changes nothing (33 ms)
+    √ returns 409 once the event has started (30 ms)
+    √ returns 409 the second time and returns the seats only once (41 ms)
+    √ returns the seats only once for two simultaneous cancellations (82 ms)
+    √ returns 404 for the unknown booking 64b0000000000000000000ff (21 ms)
+    √ returns 404 for the unknown booking not-an-id (16 ms)
+    √ returns 401 without a token (14 ms)
+
+PASS tests/integration/error-format.test.ts
+  API error format
+    √ answers an unknown route with a JSON 404 (23 ms)
+    √ answers a body that is too large with a JSON 413 (25 ms)
+    √ answers an unsupported charset with a JSON 415 (18 ms)
+    √ answers an unsupported content encoding with a JSON 415 (17 ms)
+    √ answers a malformed URL with a JSON 400 (12 ms)
+
+PASS tests/integration/update-event.test.ts
+  PUT /api/events/:id
+    √ updates the event and returns it (68 ms)
+    √ lets the event keep its own code (25 ms)
+    √ never changes seatsAvailable, even when the body sends it (36 ms)
+    √ returns 409 for a code that belongs to another event (26 ms)
+    √ returns 404 for the unknown id 64b0000000000000000000ff (16 ms)
+    √ returns 404 for the unknown id not-an-id (13 ms)
+    √ returns 400 when the name is empty (24 ms)
+    √ returns 400 when the category is unknown (19 ms)
+    √ returns 400 when the price is below 0 (19 ms)
+    √ returns 400 when the date is in the past (12 ms)
+    √ returns 403 to a normal user and 401 without a token (20 ms)
+
+PASS tests/integration/create-event.test.ts
+  POST /api/events
+    √ lets an admin create an event and returns it with 201 (49 ms)
+    √ accepts a free event with no seats (15 ms)
+    √ returns 403 to a normal user and saves nothing (13 ms)
+    √ returns 401 without a token (5 ms)
+    √ returns 409 naming the code when it is already used, whatever its letter case (26 ms)
+    √ lets only one of two simultaneous creations with the same code succeed (35 ms)
+    √ returns 400 when the code is blank (21 ms)
+    √ returns 400 when the name is empty (19 ms)
+    √ returns 400 when the venue is missing (19 ms)
+    √ returns 400 when the category is unknown (18 ms)
+    √ returns 400 when the date is not a date (19 ms)
+    √ returns 400 when the date has no time zone (18 ms)
+    √ returns 400 when the date is in the past (16 ms)
+    √ returns 400 when the price is below 0 (9 ms)
+    √ returns 400 when the price has more than two decimals (11 ms)
+    √ returns 400 when the price is a string (12 ms)
+    √ returns 400 when the seats are below 0 (10 ms)
+    √ returns 400 when the seats are not a whole number (11 ms)
+    √ returns 400 when the seats are missing (10 ms)
+
+PASS tests/unit/booking.service.test.ts
+  BookingService.book
+    √ takes the seats and records the price at that moment (3 ms)
+    √ rejects more tickets than are left (1 ms)
+    √ rejects an event that has started
+    √ reports an unknown event
+  BookingService.book when saving the booking fails
+    √ gives the seats back and reports the original error (1 ms)
+    √ keeps the seats and succeeds when the booking was saved after all (1 ms)
+    √ keeps the seats when it cannot tell whether the booking was saved (2 ms)
+    √ logs and reports the original error when the seats cannot be given back (2 ms)
+  BookingService.listForUser
+    √ returns the user's bookings with their events (1 ms)
+  BookingService.cancel
+    √ cancels the booking and gives the seats back (1 ms)
+    √ rejects someone who did not make the booking (1 ms)
+    √ rejects once the event has started
+    √ rejects a second cancellation (1 ms)
+    √ reports an unknown booking (1 ms)
+    √ keeps the booking cancelled and logs it when the seats cannot be given back (1 ms)
+
+PASS tests/integration/authenticate.test.ts
+  authenticate middleware
+    √ lets a valid Bearer token through and exposes the user (8 ms)
+    √ returns 401 when there is no Authorization header (4 ms)
+    √ returns 401 when the scheme is not Bearer (3 ms)
+    √ returns 401 when the token is missing (4 ms)
+    √ returns 401 when the token is not a JWT (3 ms)
+    √ returns 401 when the token has expired (3 ms)
+    √ returns 401 when the token was signed with another secret (3 ms)
+    √ returns 401 when the token is unsigned (3 ms)
+
+PASS tests/models/user.model.test.ts
+  User model
+    √ defaults the role to USER and sets createdAt (5 ms)
+    √ rejects a role other than USER or ADMIN (4 ms)
+    √ rejects a second user with the same email (unique index is built) (4 ms)
+
+PASS tests/unit/event.service.test.ts
+  EventService.create
+    √ saves a future event (1 ms)
+    √ rejects an event that starts now or earlier (1 ms)
+    √ rejects a code that another event uses
+  EventService.delete
+    √ removes an event that has no confirmed bookings (1 ms)
+    √ keeps an event that still has confirmed bookings
+    √ keeps an event whose seats a booking is taking right now
+    √ reports an unknown event
+  EventService.addSeats
+    √ returns the event with the increased seat count
+    √ reports an unknown event
+
+PASS tests/models/event.model.test.ts
+  Event model
+    √ stores the event and sets createdAt and updatedAt (19 ms)
+    √ rejects a second event with the same code (unique index is built) (16 ms)
+    √ accepts category concert (7 ms)
+    √ accepts category conference (7 ms)
+    √ accepts category sports (6 ms)
+    √ accepts category theatre (7 ms)
+    √ rejects an unknown category (9 ms)
+    √ rejects a negative price and negative or fractional seats (4 ms)
+
+PASS tests/unit/duplicate-key.test.ts
+  onDuplicateKey
+    √ replaces a unique index violation with the given error (4 ms)
+    √ passes any other failure through, so an outage is not reported as a duplicate
+
+PASS tests/models/booking.model.test.ts
+  Booking model
+    √ defaults to confirmed with bookedAt set and no cancelledAt (9 ms)
+    √ accepts the cancelled status with a cancelledAt date (6 ms)
+    √ rejects an unknown status (8 ms)
+    √ rejects fewer than 1 ticket or a fractional count (6 ms)
+
+PASS tests/integration/require-admin.test.ts
+  requireAdmin middleware
+    √ lets an admin through (8 ms)
+    √ returns 403 for a normal user (5 ms)
+    √ still returns 401 without a token (4 ms)
+    √ refuses a request that skipped authentication (3 ms)
+
+PASS tests/unit/env.test.ts
+  loadJwtConfig
+    √ reads the secret and expiry from the environment (1 ms)
+    √ defaults the expiry to one day
+    √ refuses to start without a secret (7 ms)
+  loadServerConfig
+    √ reads the port and database URI from the environment
+    √ defaults the port to 4000 (1 ms)
+    √ refuses to start without a database URI (1 ms)
+    √ refuses the port abc (1 ms)
+    √ refuses the port -1 (1 ms)
+    √ refuses the port 70000 (2 ms)
+    √ refuses the port 4000.5
+
+------------------------|---------|----------|---------|---------|-------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------|---------|----------|---------|---------|-------------------
+All files               |    99.8 |    95.97 |   99.26 |   99.77 |                   
+ src                    |     100 |      100 |     100 |     100 |                   
+  app.ts                |     100 |      100 |     100 |     100 |                   
+  container.ts          |     100 |      100 |     100 |     100 |                   
+ src/config             |     100 |    86.36 |     100 |     100 |                   
+  env.ts                |     100 |    86.36 |     100 |     100 | 20,54-58          
+ src/controllers        |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts    |     100 |      100 |     100 |     100 |                   
+  booking.controller.ts |     100 |      100 |     100 |     100 |                   
+  event.controller.ts   |     100 |      100 |     100 |     100 |                   
+  health.controller.ts  |     100 |      100 |     100 |     100 |                   
+ src/domain             |     100 |      100 |     100 |     100 |                   
+  constants.ts          |     100 |      100 |     100 |     100 |                   
+ src/errors             |     100 |       80 |     100 |     100 |                   
+  app-error.ts          |     100 |       80 |     100 |     100 | 38                
+  domain-errors.ts      |     100 |      100 |     100 |     100 |                   
+ src/middleware         |     100 |    95.65 |     100 |     100 |                   
+  authenticate.ts       |     100 |      100 |     100 |     100 |                   
+  error-handler.ts      |     100 |    92.85 |     100 |     100 | 6                 
+  not-found.ts          |     100 |      100 |     100 |     100 |                   
+  require-admin.ts      |     100 |      100 |     100 |     100 |                   
+  validate-body.ts      |     100 |      100 |     100 |     100 |                   
+  validate-query.ts     |     100 |      100 |     100 |     100 |                   
+ src/models             |     100 |      100 |     100 |     100 |                   
+  booking.model.ts      |     100 |      100 |     100 |     100 |                   
+  event.model.ts        |     100 |      100 |     100 |     100 |                   
+  user.model.ts         |     100 |      100 |     100 |     100 |                   
+ src/repositories       |   98.83 |    97.61 |   97.05 |   98.61 |                   
+  booking.repository.ts |     100 |      100 |     100 |     100 |                   
+  duplicate-key.ts      |     100 |      100 |     100 |     100 |                   
+  event-query.ts        |     100 |      100 |     100 |     100 |                   
+  event.repository.ts   |    97.5 |    93.75 |   94.11 |   97.05 | 103               
+  user.repository.ts    |     100 |      100 |     100 |     100 |                   
+ src/routes             |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts        |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts     |     100 |      100 |     100 |     100 |                   
+  event.routes.ts       |     100 |      100 |     100 |     100 |                   
+  health.routes.ts      |     100 |      100 |     100 |     100 |                   
+ src/seed               |     100 |      100 |     100 |     100 |                   
+  sample-events.ts      |     100 |      100 |     100 |     100 |                   
+  seed-database.ts      |     100 |      100 |     100 |     100 |                   
+ src/services           |     100 |      100 |     100 |     100 |                   
+  auth.service.ts       |     100 |      100 |     100 |     100 |                   
+  booking.service.ts    |     100 |      100 |     100 |     100 |                   
+  event.service.ts      |     100 |      100 |     100 |     100 |                   
+  token.service.ts      |     100 |      100 |     100 |     100 |                   
+ src/validation         |     100 |      100 |     100 |     100 |                   
+  auth.schemas.ts       |     100 |      100 |     100 |     100 |                   
+  booking.schemas.ts    |     100 |      100 |     100 |     100 |                   
+  event.schemas.ts      |     100 |      100 |     100 |     100 |                   
+  fields.ts             |     100 |      100 |     100 |     100 |                   
+  parse.ts              |     100 |      100 |     100 |     100 |                   
+------------------------|---------|----------|---------|---------|-------------------
+Test Suites: 25 passed, 25 total
+Tests:       225 passed, 225 total
+Snapshots:   0 total
+Time:        38.414 s
+Ran all test suites.
