@@ -1,13 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { adminUser, concert, normalUser } from './test/fixtures';
+import { adminUser, concert, confirmedBooking, normalUser } from './test/fixtures';
 import { jsonResponse, mockFetch } from './test/fetchMock';
 import { renderApp } from './test/renderApp';
 
 beforeEach(() => {
   localStorage.clear();
   document.title = '';
-  mockFetch().mockImplementation(async () => jsonResponse([concert]));
+  mockFetch().mockImplementation(async (url) =>
+    jsonResponse(String(url).includes('/bookings') ? [confirmedBooking] : [concert]),
+  );
 });
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
