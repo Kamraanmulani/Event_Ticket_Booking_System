@@ -16,6 +16,12 @@
   --color-success: #146c43;
   --color-danger: #b4232c;
 
+  /* One per event category, dark enough to read as text on its own tint. */
+  --color-concert: #7a1fa2;
+  --color-conference: #0b5f8a;
+  --color-sports: #146c43;
+  --color-theatre: #a3245a;
+
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 
