@@ -11,3 +11,10 @@ export interface TicketEvent {
   price: number;
   seatsAvailable: number;
 }
+
+/** What creating or updating an event sends. Seats are set only when creating. */
+export type EventDetails = Pick<
+  TicketEvent,
+  'code' | 'name' | 'venue' | 'category' | 'dateTime' | 'price'
+>;
+export type NewEvent = EventDetails & Pick<TicketEvent, 'seatsAvailable'>;

@@ -20,7 +20,7 @@ function passwordError(password: string): string | undefined {
 }
 
 /** Leaves out the fields that passed, so an empty object means the form is valid. */
-function onlyErrors<Values>(errors: FieldErrors<Values>): FieldErrors<Values> {
+export function onlyErrors<Values>(errors: FieldErrors<Values>): FieldErrors<Values> {
   return Object.fromEntries(
     Object.entries(errors).filter(([, message]) => message),
   ) as FieldErrors<Values>;
