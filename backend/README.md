@@ -28,17 +28,18 @@ npm run dev               # http://localhost:4000
 
 ## Environment variables
 
-| Name                                    | Required    | Default                                        | Used for                                        |
-| --------------------------------------- | ----------- | ---------------------------------------------- | ----------------------------------------------- |
-| `MONGODB_URI`                           | yes         |                                                | Database for the server and the seed script     |
-| `MONGODB_URI_TEST`                      | no          | `mongodb://localhost:27017/event_booking_test` | Test database. **The tests wipe it**            |
-| `JWT_SECRET`                            | yes         |                                                | Signs tokens. The app will not start without it |
-| `JWT_EXPIRES_IN`                        | no          | `1d`                                           | Token lifetime                                  |
-| `PORT`                                  | no          | `4000`                                         | HTTP port                                       |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`         | for seeding |                                                | Admin account (password of 8+ characters)       |
-| `ADMIN_NAME`                            | no          | `Admin`                                        |                                                 |
-| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | for seeding |                                                | Normal user account                             |
-| `DEMO_USER_NAME`                        | no          | `Demo User`                                    |                                                 |
+| Name                                    | Required    | Default                                        | Used for                                          |
+| --------------------------------------- | ----------- | ---------------------------------------------- | ------------------------------------------------- |
+| `MONGODB_URI`                           | yes         |                                                | Database for the server and the seed script       |
+| `MONGODB_URI_TEST`                      | no          | `mongodb://localhost:27017/event_booking_test` | Test database. **The tests wipe it**              |
+| `JWT_SECRET`                            | yes         |                                                | Signs tokens. The app will not start without it   |
+| `JWT_EXPIRES_IN`                        | no          | `1d`                                           | Token lifetime                                    |
+| `PORT`                                  | no          | `4000`                                         | HTTP port                                         |
+| `CORS_ORIGIN`                           | no          | `http://localhost:5173`                        | Frontend origins allowed by CORS, comma separated |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`         | for seeding |                                                | Admin account (password of 8+ characters)         |
+| `ADMIN_NAME`                            | no          | `Admin`                                        |                                                   |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | for seeding |                                                | Normal user account                               |
+| `DEMO_USER_NAME`                        | no          | `Demo User`                                    |                                                   |
 
 Admins are created only by the seed script. Registration always creates a normal user.
 
@@ -314,7 +315,7 @@ When the outcome is uncertain the system sells too few seats, never too many. He
 
 Known limits: a client that retries after losing the response books twice (there is no idempotency key); the event list is not paginated.
 
-The API sends no CORS headers. A browser app on another origin needs a dev-server proxy, or CORS support added here.
+Browsers may call the API only from the origins in `CORS_ORIGIN`.
 
 ## Project layout
 
@@ -337,4 +338,4 @@ tests/
 
 ## Test report
 
-225 tests in 25 suites, all passing. Coverage: 99.8% statements, 95.97% branches, 99.26% functions, 99.77% lines. `server.ts` and the seed runner are excluded. Full output: [docs/test-report.txt](docs/test-report.txt).
+230 tests in 26 suites, all passing. Coverage: 99.8% statements, 96.05% branches, 99.27% functions, 99.77% lines. `server.ts` and the seed runner are excluded. Full output: [docs/test-report.txt](docs/test-report.txt).
