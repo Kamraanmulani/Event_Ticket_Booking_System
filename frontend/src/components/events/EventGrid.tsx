@@ -4,12 +4,17 @@ import { EventCardSkeleton } from './EventCardSkeleton';
 
 const gridClass = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3';
 
-export function EventGrid({ events }: { events: TicketEvent[] }) {
+interface EventGridProps {
+  events: TicketEvent[];
+  onBook: (event: TicketEvent) => void;
+}
+
+export function EventGrid({ events, onBook }: EventGridProps) {
   return (
     <ul aria-label="Upcoming events" className={gridClass}>
       {events.map((event) => (
         <li key={event.id}>
-          <EventCard event={event} />
+          <EventCard event={event} onBook={onBook} />
         </li>
       ))}
     </ul>

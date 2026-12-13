@@ -114,6 +114,14 @@ describe('clearing and going back', () => {
     expect(clear()).not.toBeInTheDocument();
   });
 
+  it('leaves the keyboard in the search box, as the button goes away', async () => {
+    const user = renderApp('/events?venue=arena', normalUser);
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(field('Search by name')).toHaveFocus();
+  });
+
   it('also drops text that has not been searched yet', async () => {
     const user = renderApp('/events?category=concert', normalUser);
     await user.type(field('Venue'), 'hall');

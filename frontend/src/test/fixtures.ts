@@ -1,3 +1,4 @@
+import type { MyBooking } from '../types/booking';
 import type { TicketEvent } from '../types/event';
 import type { User } from '../types/user';
 
@@ -17,7 +18,18 @@ export const concert: TicketEvent = {
   name: 'Indie Evening',
   venue: 'City Arena',
   category: 'concert',
-  dateTime: new Date(2027, 0, 15, 18, 30).toISOString(),
+  dateTime: new Date(2099, 0, 15, 18, 30).toISOString(),
   price: 750,
   seatsAvailable: 120,
+};
+
+export const confirmedBooking: MyBooking = {
+  id: 'b1',
+  userId: 'u1',
+  eventId: 'e1',
+  tickets: 2,
+  totalPrice: 1500,
+  status: 'confirmed',
+  bookedAt: new Date(2026, 11, 13, 10, 0).toISOString(),
+  event: concert,
 };

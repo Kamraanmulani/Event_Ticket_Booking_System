@@ -50,7 +50,7 @@ export function NavBar() {
           <button
             type="button"
             onClick={logout}
-            className={`${itemClass} cursor-pointer border border-surface/30`}
+            className={`${itemClass} cursor-pointer border border-surface/50`}
           >
             Logout
           </button>

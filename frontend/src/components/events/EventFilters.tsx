@@ -12,9 +12,11 @@ interface EventFiltersProps {
   filters: Filters;
   onChange: (name: FilterName, value: string) => void;
   onClear: () => void;
+  /** Set after clearing, which removes the button that had focus. */
+  focusSearch?: boolean;
 }
 
-export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) {
+export function EventFilters({ filters, onChange, onClear, focusSearch }: EventFiltersProps) {
   const [isOpen, setOpen] = useState(false);
   const panelId = useId();
   const count = countFilters(filters);
@@ -37,6 +39,7 @@ export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) 
           <DebouncedField
             label="Search by name"
             type="search"
+            autoFocus={focusSearch}
             placeholder="Jazz, summit, derby…"
             {...text('q')}
           />
@@ -57,8 +60,9 @@ export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) 
       >
         <DebouncedField label="Venue" {...text('venue')} />
         <CategorySelect
+          emptyLabel="All categories"
           value={filters.category}
-          onChange={(value) => onChange('category', value)}
+          onChange={(event) => onChange('category', event.target.value)}
         />
         <FormField label="From date" {...date('from')} />
         <FormField label="To date" {...date('to')} />

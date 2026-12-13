@@ -1,0 +1,256 @@
+Frontend test report (2026-12-13)
+Command: npm run test:coverage
+
+
+ RUN  v5.1.2 C:/Users/Kamraam/Desktop/IncuBytes/frontend
+      Coverage enabled with v8
+
+ ✓ src/context/ToastContext.test.tsx > toasts > announces success politely and errors at once 212ms
+ ✓ src/context/ToastContext.test.tsx > toasts > goes away by itself after a few seconds 13ms
+ ✓ src/context/ToastContext.test.tsx > toasts > can be dismissed 15ms
+ ✓ src/components/events/EventCard.test.tsx > EventCard > shows what, where, when, how much and how many seats 151ms
+ ✓ src/components/events/EventCard.test.tsx > EventCard > labels an event with 0 seats "Sold out" 15ms
+ ✓ src/components/events/EventCard.test.tsx > EventCard > labels an event with 3 seats "Only 3 left" 6ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > opens as a dialog about the event, starting at one ticket 286ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > never goes below one ticket 22ms
+ ✓ src/components/events/EventCard.test.tsx > the Book button > asks to book this event 99ms
+ ✓ src/components/events/EventCard.test.tsx > the Book button > is disabled and says "No seats left" 12ms
+ ✓ src/components/events/EventCard.test.tsx > the Book button > is disabled and says "This event has already started" 8ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > never goes above the seats left 156ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > updates the total as the number changes 108ms
+ ✓ src/App.test.tsx > page titles > names /login in the browser tab 80ms
+ ✓ src/App.test.tsx > page titles > names /register in the browser tab 22ms
+ ✓ src/App.test.tsx > page titles > names /events in the browser tab 57ms
+ ✓ src/App.test.tsx > page titles > names /bookings in the browser tab 16ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > lowers the number when seats run out while it is open 161ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > cannot be confirmed when it says "No seats left" 24ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > cannot be confirmed when it says "This event has already started" 11ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows a loading state 203ms
+ ✓ src/components/layout/NavBar.test.tsx > NavBar > offers a visitor only logging in and registering 228ms
+ ✓ src/components/layout/NavBar.test.tsx > NavBar > shows a user's name and links, without Admin 72ms
+ ✓ src/pages/RegisterPage.test.tsx > register page > explains each problem and does not call the server 256ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > confirms the chosen number once, and shows it is working 161ms
+ ✓ src/pages/AdminEventsPage.test.tsx > the admin events table > lists each event with its details and actions 289ms
+ ✓ src/pages/AdminEventsPage.test.tsx > the admin events table > says when there are no events 36ms
+ ✓ src/pages/LoginPage.test.tsx > login form validation > explains each problem and does not call the server 297ms
+ ✓ src/pages/EditEventPage.test.tsx > editing an event > fills the form with the event, without a seats field 223ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > lists each booking with its details and status 118ms
+ ✓ src/pages/EventsPage.test.tsx > events page > shows a loading state while the events are on their way 263ms
+ ✓ src/pages/NewEventPage.test.tsx > adding an event > explains every missing field and sends nothing 311ms
+ ✓ src/pages/EventSearch.test.tsx > filters in the address > searches with them, so a reload keeps the results 302ms
+ ✓ src/pages/EventSearch.test.tsx > filters in the address > says when nothing matches 69ms
+ ✓ src/pages/EventSearch.test.tsx > filters in the address > explains an impossible range without asking the server 18ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > closes without booking 60ms
+ ✓ src/pages/Resilience.test.tsx > an address that does not exist > says so and offers a way home 364ms
+ ✓ src/App.test.tsx > page titles > names /admin/events in the browser tab 27ms
+ ✓ src/App.test.tsx > page titles > names /admin/events/new in the browser tab 25ms
+ ✓ src/App.test.tsx > page titles > names /admin/events/e1/edit in the browser tab 22ms
+ ✓ src/App.test.tsx > page titles > names /no-such-page in the browser tab 31ms
+ ✓ src/pages/EventsPage.test.tsx > events page > lists a card for each upcoming event, in the order the server gives 163ms
+ ✓ src/pages/EventsPage.test.tsx > events page without events to show > says when there are no upcoming events 64ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > offers Cancel only for a confirmed booking of an event still to come 94ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > invites someone with no bookings to browse events 22ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > shows the filters that are in the address 37ms
+ ✓ src/pages/Resilience.test.tsx > admin pages when the events do not load > /admin/events explains and can try again 97ms
+ ✓ src/components/layout/NavBar.test.tsx > NavBar > gives an admin a link to the admin page 169ms
+ ✓ src/components/layout/NavBar.test.tsx > NavBar > keeps a normal user out of the admin page 33ms
+ ✓ src/App.test.tsx > keyboard focus > moves to the content of the new page after following a link 282ms
+ ✓ src/pages/AdminEventsPage.test.tsx > deleting an event > asks first 179ms
+ ✓ src/pages/EventsPage.test.tsx > events page without events to show > shows what went wrong when loading fails 52ms
+ ✓ src/components/layout/NavBar.test.tsx > NavBar > logs out and returns to the login page 106ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows the error and loads again on request 148ms
+ ✓ src/pages/EventBooking.test.tsx > booking from the events page > books, says so, closes the dialog and updates the card 567ms
+ ✓ src/pages/Resilience.test.tsx > admin pages when the events do not load > /admin/events/e1/edit explains and can try again 104ms
+ ✓ src/App.test.tsx > keyboard focus > is left alone when a page first loads 44ms
+ ✓ src/pages/EventsPage.test.tsx > events page without events to show > loads again on "Try again" 132ms
+ ✓ src/pages/LoginPage.test.tsx > login form validation > moves focus to the first field with a problem 366ms
+ ✓ src/pages/MyBookingsPage.test.tsx > cancelling a booking > asks first, saying what will be cancelled 82ms
+ ✓ src/pages/AdminEventsPage.test.tsx > deleting an event > deletes, says so and updates the table 179ms
+ ✓ src/pages/Resilience.test.tsx > a dialog closed by the browser, as Escape does > is put away and can be opened again 174ms
+ ✓ src/pages/EditEventPage.test.tsx > editing an event > saves the changes without sending seats, and returns to the table 535ms
+ ✓ src/pages/LoginPage.test.tsx > login form validation > clears a field error once that field is edited 127ms
+ ✓ src/pages/MyBookingsPage.test.tsx > cancelling a booking > keeps the booking if the user backs out 138ms
+ ✓ src/pages/EventBooking.test.tsx > booking from the events page > shows the server's error and the seats that are really left 238ms
+ ✓ src/pages/AdminEventsPage.test.tsx > deleting an event > shows why the server refused and keeps the event 150ms
+ ✓ src/pages/EditEventPage.test.tsx > editing an event > shows the server's duplicate code message 134ms
+ ✓ src/pages/EditEventPage.test.tsx > editing an event > says when the event is not among the upcoming ones 39ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches after typing into "Search by name" 458ms
+ ✓ src/pages/Resilience.test.tsx > after booking one ticket > keeps the list even if refreshing the seats fails 172ms
+ ✓ src/pages/MyBookingsPage.test.tsx > cancelling a booking > cancels, says so and updates the list 128ms
+ ✓ src/pages/EditEventPage.test.tsx > editing an event > redirects a normal user away 51ms
+ ✓ src/pages/RegisterPage.test.tsx > register page > creates the account and goes to the events dashboard 746ms
+ ✓ src/pages/EventBooking.test.tsx > booking from the events page > keeps the list on screen while it updates 235ms
+ ✓ src/pages/AdminEventsPage.test.tsx > adding seats > asks for a whole number of 1 or more 221ms
+ ✓ src/pages/MyBookingsPage.test.tsx > cancelling a booking > shows why the server refused 137ms
+ ✓ src/App.test.tsx > keyboard focus > stays in the search box while the search changes the address 481ms
+ ✓ src/App.test.tsx > keyboard focus > can jump past the header with the skip link 30ms
+ ✓ src/pages/Resilience.test.tsx > adding a single seat > says "seat", not "seats" 273ms
+ ✓ src/pages/EventBooking.test.tsx > booking from the events page > closes the dialog without booking 157ms
+ ✓ src/pages/MyBookingsPage.test.tsx > cancelling a booking > sends one request however often it is pressed 191ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches after typing into "Venue" 442ms
+ ✓ src/pages/AdminEventsPage.test.tsx > adding seats > adds them, says so and updates the table 258ms
+ ✓ src/pages/LoginPage.test.tsx > after logging in > goes to the events dashboard 623ms
+ ✓ src/pages/AdminEventsPage.test.tsx > adding seats > keeps the dialog open with the server's message when refused 259ms
+ ✓ src/pages/NewEventPage.test.tsx > adding an event > creates the event, says so and returns to the table 1308ms
+ ✓ src/pages/RegisterPage.test.tsx > register page > says when the email is already used 679ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches after typing into "Min price" 457ms
+ ✓ src/pages/LoginPage.test.tsx > after logging in > returns to the page the visitor first asked for 690ms
+ ✓ src/pages/LoginPage.test.tsx > after logging in > skips the form for someone already logged in 55ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches after typing into "Max price" 396ms
+ ✓ src/pages/LoginPage.test.tsx > after logging in > treats the home address as the dashboard 52ms
+ ✓ src/pages/RegisterPage.test.tsx > register page > disables the button and says it is working 685ms
+ ✓ src/pages/RegisterPage.test.tsx > moving between login and register > links both ways 196ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches as soon as a category is chosen, keeping text still being typed 427ms
+ ✓ src/pages/LoginPage.test.tsx > while and after the server answers > disables the button and says it is working 586ms
+ ✓ src/pages/NewEventPage.test.tsx > adding an event > puts the server's duplicate code message on the code field 1191ms
+ ✓ src/pages/NewEventPage.test.tsx > adding an event > redirects a normal user away 80ms
+ ✓ src/pages/EventSearch.test.tsx > the search bar and filter panel > searches between two dates 400ms
+ ✓ src/pages/EventSearch.test.tsx > clearing and going back > offers "Clear filters" only when something is filtered 54ms
+ ✓ src/pages/EventSearch.test.tsx > clearing and going back > empties every filter and shows all events again 139ms
+ ✓ src/pages/RegisterPage.test.tsx > moving between login and register > keeps the page the visitor first asked for 749ms
+ ✓ src/pages/EventSearch.test.tsx > clearing and going back > leaves the keyboard in the search box, as the button goes away 86ms
+ ✓ src/context/AuthContext.test.tsx > logging in and out > starts logged out 27ms
+ ✓ src/context/AuthContext.test.tsx > logging in and out > logs in with the email and password and remembers the session 14ms
+ ✓ src/context/AuthContext.test.tsx > logging in and out > stays logged out and passes the error on when login fails 6ms
+ ✓ src/context/AuthContext.test.tsx > logging in and out > clears everything on logout 9ms
+ ✓ src/context/AuthContext.test.tsx > logging in and out > explains a missing provider 18ms
+ ✓ src/context/AuthContext.test.tsx > restoring a session after a reload > restores the saved user 3ms
+ ✓ src/context/AuthContext.test.tsx > restoring a session after a reload > discards saved data that is not JSON 2ms
+ ✓ src/context/AuthContext.test.tsx > restoring a session after a reload > discards saved data that is missing the token 4ms
+ ✓ src/pages/LoginPage.test.tsx > while and after the server answers > shows the server's message and lets the user try again 625ms
+ ✓ src/context/AuthContext.test.tsx > restoring a session after a reload > discards saved data that is missing the user 34ms
+ ✓ src/context/AuthContext.test.tsx > registering > creates the account and then logs in 9ms
+ ✓ src/context/AuthContext.test.tsx > calling the API while logged in > sends the saved token 5ms
+ ✓ src/context/AuthContext.test.tsx > calling the API while logged in > logs the user out when the API answers 401 3ms
+ ✓ src/routes/AdminRoute.test.tsx > AdminRoute > shows the page to an admin 41ms
+ ✓ src/routes/AdminRoute.test.tsx > AdminRoute > redirects a normal user to the home page 10ms
+ ✓ src/routes/AdminRoute.test.tsx > AdminRoute > sends a visitor to the login page 9ms
+ ✓ src/pages/EventSearch.test.tsx > clearing and going back > also drops text that has not been searched yet 621ms
+ ✓ src/pages/EventSearch.test.tsx > clearing and going back > restores the earlier filters with the back button 142ms
+ ✓ src/hooks/useDebouncedInput.test.ts > useDebouncedInput > shows what is typed at once but commits only after a pause 34ms
+ ✓ src/hooks/useDebouncedInput.test.ts > useDebouncedInput > restarts the wait on every keystroke and commits only the last value 4ms
+ ✓ src/hooks/useDebouncedInput.test.ts > useDebouncedInput > does not commit a value it already has 3ms
+ ✓ src/hooks/useDebouncedInput.test.ts > useDebouncedInput > takes a value changed from outside, dropping what was being typed 5ms
+ ✓ src/hooks/useDebouncedInput.test.ts > useDebouncedInput > keeps newer typing when its own committed value comes back 4ms
+ ✓ src/pages/EventSearch.test.tsx > the filter panel on a small screen > starts closed and opens and closes from the Filters button 151ms
+ ✓ src/pages/EventSearch.test.tsx > the filter panel on a small screen > says how many filters are set while closed 16ms
+ ✓ src/services/apiClient.test.ts > requests > gets a path under the base URL and returns the parsed body 13ms
+ ✓ src/services/apiClient.test.ts > requests > sends a post body as JSON 2ms
+ ✓ src/services/apiClient.test.ts > requests > sends a put body as JSON 1ms
+ ✓ src/services/apiClient.test.ts > requests > accepts a 204 reply with no body 1ms
+ ✓ src/services/apiClient.test.ts > authentication > adds the token as a Bearer header 1ms
+ ✓ src/services/apiClient.test.ts > authentication > sends no Authorization header without a token 1ms
+ ✓ src/services/apiClient.test.ts > errors > turns the backend error body into an ApiError 1ms
+ ✓ src/services/apiClient.test.ts > errors > gives a readable ApiError when the error reply is an HTML page 1ms
+ ✓ src/services/apiClient.test.ts > errors > gives a readable ApiError when the error reply is JSON of another shape 1ms
+ ✓ src/services/apiClient.test.ts > errors > gives a readable ApiError when the server cannot be reached 1ms
+ ✓ src/services/apiClient.test.ts > an expired or rejected session > is reported on a 401 1ms
+ ✓ src/services/apiClient.test.ts > an expired or rejected session > is not reported for a wrong password, which is also a 401 1ms
+ ✓ src/services/apiClient.test.ts > an expired or rejected session > is not reported when a newer token replaced the rejected one 1ms
+ ✓ src/routes/ProtectedRoute.test.tsx > ProtectedRoute > shows the page to a logged in user 40ms
+ ✓ src/routes/ProtectedRoute.test.tsx > ProtectedRoute > sends a visitor to the login page and remembers where they were going 10ms
+ ✓ src/utils/format.test.ts > format > writes a date with its weekday 3ms
+ ✓ src/utils/format.test.ts > format > writes a time on the 12-hour clock 1ms
+ ✓ src/utils/format.test.ts > format > writes the price 35 as ₹35 3ms
+ ✓ src/utils/format.test.ts > format > writes the price 125000 as ₹1,25,000 0ms
+ ✓ src/utils/format.test.ts > format > writes the price 25.5 as ₹25.50 0ms
+ ✓ src/utils/format.test.ts > format > writes the price 0 as Free 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > accepts a complete event 3ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > asks for every field 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects dateTime "2027-01-01T12:00" 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects price "-1" 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects price "ten" 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects price "9.999" 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects seatsAvailable "-1" 0ms
+ ✓ src/utils/eventForm.test.ts > validateNewEvent > rejects seatsAvailable "2.5" 0ms
+ ✓ src/utils/eventForm.test.ts > validateEventDetails > ignores seats, which editing cannot change 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > accepts a whole number of 1 or more 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > rejects "" 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > rejects "0" 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > rejects "-3" 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > rejects "1.5" 0ms
+ ✓ src/utils/eventForm.test.ts > validateSeatsToAdd > rejects "many" 0ms
+ ✓ src/utils/eventForm.test.ts > converting between the form and the API > sends trimmed text, a numeric price and the local time as an instant 0ms
+ ✓ src/utils/eventForm.test.ts > converting between the form and the API > fills the form from an event, in the user's local time 0ms
+ ✓ src/utils/eventQuery.test.ts > readFilters > reads every filter from the address 3ms
+ ✓ src/utils/eventQuery.test.ts > readFilters > ignores unknown parameters and categories 0ms
+ ✓ src/utils/eventQuery.test.ts > toSearchQuery > is empty when nothing is filtered 1ms
+ ✓ src/utils/eventQuery.test.ts > toSearchQuery > sends only the filters that are set, trimmed and encoded 0ms
+ ✓ src/utils/eventQuery.test.ts > toSearchQuery > covers the user's whole local day at both ends of a date range 0ms
+ ✓ src/utils/eventQuery.test.ts > toSearchQuery > leaves out values the server would reject 0ms
+ ✓ src/utils/eventQuery.test.ts > filterProblem > explains { minPrice: 'abc' } 0ms
+ ✓ src/utils/eventQuery.test.ts > filterProblem > explains { minPrice: '50', maxPrice: '10' } 0ms
+ ✓ src/utils/eventQuery.test.ts > filterProblem > explains { from: '2027-02-01', to: '2027-01-01' } 0ms
+ ✓ src/utils/eventQuery.test.ts > filterProblem > accepts a sensible range 0ms
+ ✓ src/utils/eventQuery.test.ts > countFilters > counts the filters that are set, apart from the name search 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > accepts a proper email and password 3ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the email "" 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the email "   " 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the email "asha" 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the email "asha@example" 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the email "as ha@example.com" 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the password "" 0ms
+ ✓ src/utils/validation.test.ts > validateLogin > rejects the password "1234567" 0ms
+ ✓ src/utils/validation.test.ts > validateRegister > accepts a complete account 0ms
+ ✓ src/utils/validation.test.ts > validateRegister > requires a name that is not just spaces 0ms
+ ✓ src/utils/validation.test.ts > validateRegister > applies the login rules to the email and password 0ms
+ ✓ src/utils/validation.test.ts > validateRegister > rejects a password over 72 bytes, the most the server can hash 0ms
+ ✓ src/utils/bookingRules.test.ts > bookingBlocker > allows an upcoming event with seats 2ms
+ ✓ src/utils/bookingRules.test.ts > bookingBlocker > blocks an event starting 0 minutes from now 0ms
+ ✓ src/utils/bookingRules.test.ts > bookingBlocker > blocks an event starting -1 minutes from now 0ms
+ ✓ src/utils/bookingRules.test.ts > bookingBlocker > blocks a sold out event 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns 0 tickets with 5 seats left into 1 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns -3 tickets with 5 seats left into 1 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns 3 tickets with 5 seats left into 3 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns 9 tickets with 5 seats left into 5 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns 2.7 tickets with 5 seats left into 2 0ms
+ ✓ src/utils/bookingRules.test.ts > clampTickets > turns 4 tickets with 0 seats left into 1 0ms
+ ✓ src/utils/bookingRules.test.ts > totalPrice > multiplies 750 by 3 without rounding errors 0ms
+ ✓ src/utils/bookingRules.test.ts > totalPrice > multiplies 19.99 by 3 without rounding errors 0ms
+ ✓ src/utils/bookingRules.test.ts > totalPrice > multiplies 0.1 by 3 without rounding errors 0ms
+ ✓ src/utils/bookingRules.test.ts > totalPrice > multiplies 0 by 4 without rounding errors 0ms
+ ✓ src/utils/bookingRules.test.ts > canCancel > allows a confirmed booking of an event that has not started 0ms
+ ✓ src/utils/bookingRules.test.ts > canCancel > refuses once the event starts 0 minutes from now 0ms
+ ✓ src/utils/bookingRules.test.ts > canCancel > refuses once the event starts -1 minutes from now 0ms
+ ✓ src/utils/bookingRules.test.ts > canCancel > refuses a booking that is already cancelled 0ms
+ ✓ src/utils/bookingRules.test.ts > canCancel > refuses when the event no longer exists 0ms
+ ✓ src/utils/seats.test.ts > seatStatus > describes 0 seats as sold-out 3ms
+ ✓ src/utils/seats.test.ts > seatStatus > describes 1 seats as few 0ms
+ ✓ src/utils/seats.test.ts > seatStatus > describes 10 seats as few 0ms
+ ✓ src/utils/seats.test.ts > seatStatus > describes 11 seats as available 0ms
+ ✓ src/utils/seats.test.ts > seatStatus > describes 250 seats as available 0ms
+
+ Test Files  26 passed (26)
+      Tests  214 passed (214)
+   Duration  9.99s (environment 55%, tests 19%, setup 14%, import 8%, transform 1%, worker 1%)
+
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   99.15 |    95.41 |   99.11 |   99.61 |                   
+ ...ponents/events |      98 |      100 |      96 |   97.87 |                   
+  EventFilters.tsx |    92.3 |      100 |    87.5 |    90.9 | 36                
+ src/context       |   98.03 |       90 |     100 |     100 |                   
+  ToastContext.tsx |   96.55 |       75 |     100 |     100 | 75                
+ src/hooks         |   98.06 |    78.57 |   98.11 |   99.25 |                   
+  useBooking.ts    |     100 |       75 |     100 |     100 | 25                
+  ...ncellation.ts |     100 |       50 |     100 |     100 | 20-25             
+  ...ntDeletion.ts |     100 |       50 |     100 |     100 | 22                
+  ...entFilters.ts |   91.66 |       50 |     100 |      90 | 21                
+  useForm.ts       |     100 |       75 |     100 |     100 | 35-36             
+  useResource.ts   |   95.65 |    88.88 |     100 |     100 | 19                
+  ...atAddition.ts |      90 |       75 |      75 |     100 | 16                
+ src/pages         |     100 |    97.36 |     100 |     100 |                   
+  ...kingsPage.tsx |     100 |       90 |     100 |     100 | 54                
+ src/services      |     100 |    96.96 |     100 |     100 |                   
+  apiClient.ts     |     100 |    94.73 |     100 |     100 | 41                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.15% ( 588/593 )
+Branches     : 95.41% ( 250/262 )
+Functions    : 99.11% ( 225/227 )
+Lines        : 99.61% ( 511/513 )
+================================================================================
