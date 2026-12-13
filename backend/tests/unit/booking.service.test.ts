@@ -93,3 +93,16 @@ describe('BookingService.book when saving the booking fails', () => {
     expect(log).toHaveBeenCalled();
   });
 });
+
+describe('BookingService.listForUser', () => {
+  it("returns the user's bookings with their events", async () => {
+    const { seats, service } = setup();
+    await service.book(request);
+    await service.book({ ...request, userId: 'user-2' });
+
+    const bookings = await service.listForUser('user-1');
+
+    expect(bookings).toHaveLength(1);
+    expect(bookings[0]).toMatchObject({ userId: 'user-1', event: seats.event });
+  });
+});

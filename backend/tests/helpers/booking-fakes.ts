@@ -21,6 +21,10 @@ export class FakeSeats implements SeatInventory {
     return id === this.event.id ? this.event : null;
   }
 
+  async findByIds(ids: string[]) {
+    return ids.includes(this.event.id) ? [this.event] : [];
+  }
+
   async reserveSeats(id: string, tickets: number, now: Date) {
     const { event } = this;
     if (id !== event.id || event.dateTime <= now || event.seatsAvailable < tickets) return null;
@@ -48,5 +52,9 @@ export class FakeBookings implements BookingStore {
 
   async findById(id: string) {
     return this.saved.find((booking) => booking.id === id) ?? null;
+  }
+
+  async findByUser(userId: string) {
+    return this.saved.filter((booking) => booking.userId === userId);
   }
 }
