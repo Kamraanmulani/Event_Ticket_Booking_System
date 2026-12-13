@@ -1,4 +1,6 @@
+import cors from 'cors';
 import express from 'express';
+import { loadCorsOrigins } from './config/env';
 import { createContainer } from './container';
 import { authenticate } from './middleware/authenticate';
 import { errorHandler } from './middleware/error-handler';
@@ -14,6 +16,8 @@ export function createApp() {
 
   const authenticated = authenticate(tokens);
 
+  // Before the routers, so preflight requests are answered without a token.
+  app.use(cors({ origin: loadCorsOrigins() }));
   app.use(express.json());
   app.use('/api/health', healthRouter);
   app.use('/api/auth', createAuthRouter(authController));

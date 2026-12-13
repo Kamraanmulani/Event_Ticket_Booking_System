@@ -61,3 +61,9 @@ export function loadSeedConfig(env: NodeJS.ProcessEnv = process.env): SeedConfig
     demoUser: readAccount(env, 'DEMO_USER', 'Demo User'),
   };
 }
+
+/** Browser origins allowed to call the API. Never "*": only known frontends. */
+export function loadCorsOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+  const origins = env.CORS_ORIGIN || 'http://localhost:5173';
+  return origins.split(',').map((origin) => origin.trim());
+}
