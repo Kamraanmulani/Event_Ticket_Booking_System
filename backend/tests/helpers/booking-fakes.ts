@@ -57,4 +57,10 @@ export class FakeBookings implements BookingStore {
   async findByUser(userId: string) {
     return this.saved.filter((booking) => booking.userId === userId);
   }
+
+  async markCancelled(id: string, cancelledAt: Date) {
+    const booking = await this.findById(id);
+    if (!booking || booking.status !== 'confirmed') return null;
+    return Object.assign(booking, { status: 'cancelled' as const, cancelledAt });
+  }
 }

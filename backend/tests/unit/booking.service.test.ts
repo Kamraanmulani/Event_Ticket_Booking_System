@@ -106,3 +106,61 @@ describe('BookingService.listForUser', () => {
     expect(bookings[0]).toMatchObject({ userId: 'user-1', event: seats.event });
   });
 });
+
+describe('BookingService.cancel', () => {
+  const booked = async () => {
+    const context = setup();
+    const { id } = await context.service.book(request);
+    return { ...context, id };
+  };
+
+  it('cancels the booking and gives the seats back', async () => {
+    const { seats, service, id } = await booked();
+
+    await expect(service.cancel(id, 'user-1')).resolves.toMatchObject({
+      status: 'cancelled',
+      cancelledAt: NOW,
+    });
+    expect(seats.event.seatsAvailable).toBe(10);
+  });
+
+  it('rejects someone who did not make the booking', async () => {
+    const { service, id } = await booked();
+
+    await expect(service.cancel(id, 'user-2')).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('rejects once the event has started', async () => {
+    const { seats, service, id } = await booked();
+    seats.event.dateTime = NOW;
+
+    await expect(service.cancel(id, 'user-1')).rejects.toMatchObject({
+      code: 'EVENT_ALREADY_STARTED',
+    });
+  });
+
+  it('rejects a second cancellation', async () => {
+    const { service, id } = await booked();
+    await service.cancel(id, 'user-1');
+
+    await expect(service.cancel(id, 'user-1')).rejects.toMatchObject({
+      code: 'ALREADY_CANCELLED',
+    });
+  });
+
+  it('reports an unknown booking', async () => {
+    const { service } = setup();
+
+    await expect(service.cancel('missing', 'user-1')).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('keeps the booking cancelled and logs it when the seats cannot be given back', async () => {
+    const { seats, service, id } = await booked();
+    jest.spyOn(seats, 'releaseSeats').mockRejectedValue(new Error('down'));
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(service.cancel(id, 'user-1')).resolves.toMatchObject({ status: 'cancelled' });
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+});
