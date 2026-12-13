@@ -1,8 +1,6 @@
 import { z } from 'zod';
+import { wholeNumber } from './fields';
 
 export const bookSchema = z.object({
-  tickets: z
-    .number({ error: 'Tickets must be a number' })
-    .int('Tickets must be a whole number')
-    .min(1, 'Tickets must be at least 1'),
+  tickets: wholeNumber('Tickets', 1, 'Tickets must be at least 1'),
 });

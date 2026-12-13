@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES } from '../domain/constants';
+import { wholeNumber } from './fields';
 
 const requiredText = (label: string) =>
   z
@@ -23,10 +24,7 @@ export const createEventSchema = z.object({
     .number({ error: 'Price must be a number' })
     .min(0, 'Price cannot be below 0')
     .multipleOf(0.01, 'Price can have at most 2 decimals'),
-  seatsAvailable: z
-    .number({ error: 'Seats must be a number' })
-    .int('Seats must be a whole number')
-    .min(0, 'Seats cannot be below 0'),
+  seatsAvailable: wholeNumber('Seats', 0, 'Seats cannot be below 0'),
 });
 
 // Same rules as create, minus seats: those change only through add-seats and bookings.
@@ -79,8 +77,5 @@ export const searchEventsSchema = z.preprocess(
 export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;
 
 export const addSeatsSchema = z.object({
-  seats: z
-    .number({ error: 'Seats must be a number' })
-    .int('Seats must be a whole number')
-    .min(1, 'Seats must be at least 1'),
+  seats: wholeNumber('Seats', 1, 'Seats must be at least 1'),
 });
