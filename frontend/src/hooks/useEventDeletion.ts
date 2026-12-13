@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import * as eventsApi from '../services/eventsApi';
 import type { TicketEvent } from '../types/event';
+import { focusMainContent } from '../utils/focus';
 
 /** Which event the admin is being asked about, and the deleting itself. */
 export function useEventDeletion(reloadEvents: () => void) {
@@ -14,6 +15,7 @@ export function useEventDeletion(reloadEvents: () => void) {
     try {
       await eventsApi.deleteEvent(api, event.id);
       toast.success(`Deleted ${event.name}`);
+      focusMainContent();
     } catch (error) {
       toast.error((error as Error).message);
     }

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import * as bookingsApi from '../services/bookingsApi';
 import type { MyBooking } from '../types/booking';
+import { focusMainContent } from '../utils/focus';
 
 /**
  * Which booking the user is being asked about, and the cancelling itself. The list is
@@ -17,6 +18,7 @@ export function useCancellation(reloadBookings: () => void) {
     try {
       await bookingsApi.cancelBooking(api, booking.id);
       toast.success(`Booking cancelled for ${booking.event?.name ?? 'the event'}`);
+      focusMainContent();
     } catch (error) {
       toast.error((error as Error).message);
     }

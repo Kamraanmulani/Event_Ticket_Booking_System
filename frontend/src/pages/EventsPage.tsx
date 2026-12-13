@@ -23,6 +23,7 @@ export function EventsPage() {
         filters={filters}
         onChange={setFilter}
         onClear={clearFilters}
+        focusSearch={clearCount > 0}
       />
       {problem ? (
         <EmptyState title="Check your filters" message={problem} />
