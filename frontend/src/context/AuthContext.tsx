@@ -8,6 +8,7 @@ import type { Session, User } from '../types/user';
 interface AuthValue {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -23,14 +24,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(next);
   }, []);
 
+  const register = useCallback(
+    async (name: string, email: string, password: string) => {
+      await authApi.register(api, name, email, password);
+      await login(email, password);
+    },
+    [login],
+  );
+
   const logout = useCallback(() => {
     clearSession();
     setSession(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user: session?.user ?? null, login, logout }),
-    [session, login, logout],
+    () => ({ user: session?.user ?? null, login, register, logout }),
+    [session, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
