@@ -15,7 +15,6 @@ function serve(change: () => Response = () => jsonResponse({})) {
   );
 }
 
-const sent = (method: string) => fetchMock.mock.calls.filter(([, init]) => init?.method === method);
 const row = () => screen.findByRole('row', { name: /Indie Evening/ });
 
 beforeEach(() => {
