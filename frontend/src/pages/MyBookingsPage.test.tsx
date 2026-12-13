@@ -91,3 +91,89 @@ describe('my bookings', () => {
     expect(await card('Indie Evening')).toBeInTheDocument();
   });
 });
+
+describe('cancelling a booking', () => {
+  const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+  const dialog = () => screen.getByRole('dialog', { name: 'Cancel this booking?' });
+  let status: MyBooking['status'];
+
+  /** A tiny server: the list reports `status`, and cancelling answers with `reply`. */
+  function serve(cancelReply: () => Response) {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === 'POST' ? cancelReply() : jsonResponse([{ ...confirmedBooking, status }]),
+    );
+  }
+
+  beforeEach(() => {
+    status = 'confirmed';
+  });
+
+  async function askToCancel() {
+    const user = renderApp('/bookings', normalUser);
+    await user.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+    return user;
+  }
+
+  const confirm = () => within(dialog()).getByRole('button', { name: 'Yes, cancel booking' });
+
+  it('asks first, saying what will be cancelled', async () => {
+    serve(() => jsonResponse({}));
+
+    await askToCancel();
+
+    expect(dialog()).toHaveTextContent('2 tickets for Indie Evening');
+    expect(posts()).toHaveLength(0);
+  });
+
+  it('keeps the booking if the user backs out', async () => {
+    serve(() => jsonResponse({}));
+    const user = await askToCancel();
+
+    await user.click(within(dialog()).getByRole('button', { name: 'Keep booking' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(posts()).toHaveLength(0);
+  });
+
+  it('cancels, says so and updates the list', async () => {
+    serve(() => {
+      status = 'cancelled';
+      return jsonResponse({ ...confirmedBooking, status });
+    });
+    const user = await askToCancel();
+
+    await user.click(confirm());
+
+    expect(await screen.findByText('Booking cancelled for Indie Evening')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('Cancelled')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+    expect(posts()[0]?.[0]).toBe('http://localhost:4000/api/bookings/b1/cancel');
+  });
+
+  it('shows why the server refused', async () => {
+    serve(() =>
+      jsonResponse({ code: 'EVENT_ALREADY_STARTED', message: 'This event has started' }, 409),
+    );
+    const user = await askToCancel();
+
+    await user.click(confirm());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This event has started');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('sends one request however often it is pressed', async () => {
+    fetchMock.mockImplementation((_url, init) =>
+      init?.method === 'POST'
+        ? new Promise<Response>(() => {})
+        : Promise.resolve(jsonResponse([confirmedBooking])),
+    );
+    const user = await askToCancel();
+
+    await user.click(confirm());
+    await user.click(within(dialog()).getByRole('button', { name: 'Cancelling…' }));
+
+    expect(posts()).toHaveLength(1);
+  });
+});
