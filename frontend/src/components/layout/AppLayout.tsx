@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router';
+import { NavBar } from './NavBar';
 
 export function AppLayout() {
   return (
@@ -10,7 +11,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <header className="bg-ink text-surface">
-        <div className="mx-auto flex h-16 max-w-page items-center px-4 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-page flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2 sm:px-6">
           <Link
             to="/"
             className="flex items-center gap-2.5 font-display text-xl font-bold focus-visible:outline-accent"
@@ -18,6 +19,9 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" className="size-8" />
             Event Tickets
           </Link>
+          <div className="min-w-0 grow">
+            <NavBar />
+          </div>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 py-10 sm:px-6 sm:py-14">

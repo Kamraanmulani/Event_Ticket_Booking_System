@@ -1,10 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './components/layout/AppLayout';
+import { AdminEventsPage } from './pages/AdminEventsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { AdminRoute } from './routes/AdminRoute';
 import { GuestRoute } from './routes/GuestRoute';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 
@@ -20,6 +22,9 @@ export function App() {
           <Route index element={<Navigate to="/events" replace />} />
           <Route path="events" element={<EventsPage />} />
           <Route path="bookings" element={<MyBookingsPage />} />
+        </Route>
+        <Route element={<AdminRoute />}>
+          <Route path="admin/events" element={<AdminEventsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
