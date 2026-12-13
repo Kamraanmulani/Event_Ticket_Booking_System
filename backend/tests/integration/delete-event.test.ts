@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp } from '../../src/app';
 import { BookingModel, BookingStatus } from '../../src/models/booking.model';
 import { EventModel } from '../../src/models/event.model';
+import { MongoEventRepository } from '../../src/repositories/event.repository';
 import { bearer } from '../helpers/auth';
 import { eventInput } from '../helpers/events';
 
@@ -39,6 +40,28 @@ describe('DELETE /api/events/:id', () => {
     expect(response.status).toBe(409);
     expect(response.body).toEqual({ code: 'EVENT_HAS_BOOKINGS', message: expect.any(String) });
     await expect(EventModel.countDocuments()).resolves.toBe(1);
+  });
+
+  it('returns 409 while a booking has taken seats but is not saved yet', async () => {
+    const event = await createEvent();
+    // The state in the middle of a booking request.
+    await new MongoEventRepository().reserveSeats(event.id, 2, new Date());
+
+    const response = await deleteEvent(event.id);
+
+    expect(response.status).toBe(409);
+    await expect(EventModel.countDocuments()).resolves.toBe(1);
+  });
+
+  it('can delete again once those seats are given back', async () => {
+    const event = await createEvent();
+    const events = new MongoEventRepository();
+    await events.reserveSeats(event.id, 2, new Date());
+    await events.releaseSeats(event.id, 2);
+
+    const response = await deleteEvent(event.id);
+
+    expect(response.status).toBe(204);
   });
 
   it('allows deleting when every booking is cancelled, and keeps those records', async () => {

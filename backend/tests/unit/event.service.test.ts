@@ -19,9 +19,13 @@ class FakeEventRepository implements EventRepository {
     return event && Object.assign(event, details);
   }
 
+  seatsTaken = false;
+
   async delete(id: string) {
+    if (this.seatsTaken) return false;
     const index = this.events.findIndex((event) => event.id === id);
     if (index >= 0) this.events.splice(index, 1);
+    return true;
   }
 
   async find() {
@@ -91,6 +95,14 @@ describe('EventService.delete', () => {
 
     await expect(newService(events, true).delete(id)).rejects.toBeInstanceOf(ConflictError);
     expect(events.events).toHaveLength(1);
+  });
+
+  it('keeps an event whose seats a booking is taking right now', async () => {
+    const events = new FakeEventRepository();
+    const { id } = await events.create(input);
+    events.seatsTaken = true;
+
+    await expect(newService(events).delete(id)).rejects.toBeInstanceOf(ConflictError);
   });
 
   it('reports an unknown event', async () => {
