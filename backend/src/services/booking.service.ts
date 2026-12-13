@@ -57,15 +57,7 @@ export class BookingService {
   }
 
   async cancel(bookingId: string, userId: string): Promise<StoredBooking> {
-    const booking = await this.bookings.findById(bookingId);
-    if (!booking) throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
-    if (booking.userId !== userId) {
-      throw new ForbiddenError('You can only cancel your own bookings');
-    }
-    if (booking.status === 'cancelled') throw alreadyCancelledError();
-
-    const event = await this.seats.findById(booking.eventId);
-    if (!event || event.dateTime <= this.now()) throw alreadyStartedError();
+    await this.assertCanCancel(bookingId, userId);
 
     // Cancel first: only the request that wins this step may give the seats back.
     const cancelled = await this.bookings.markCancelled(bookingId, this.now());
@@ -78,6 +70,18 @@ export class BookingService {
       console.error('Could not give back seats for a cancelled booking', cancelled, error);
     }
     return cancelled;
+  }
+
+  private async assertCanCancel(bookingId: string, userId: string): Promise<void> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+    if (booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
+    if (booking.status === 'cancelled') throw alreadyCancelledError();
+
+    const event = await this.seats.findById(booking.eventId);
+    if (!event || event.dateTime <= this.now()) throw alreadyStartedError();
   }
 
   private async saveBooking(booking: NewBooking): Promise<StoredBooking> {
