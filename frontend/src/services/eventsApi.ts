@@ -1,4 +1,4 @@
-import type { NewEvent, TicketEvent } from '../types/event';
+import type { EventDetails, NewEvent, TicketEvent } from '../types/event';
 import type { ApiClient } from './apiClient';
 
 /** Upcoming events: all of them, or those matching a search query string. */
@@ -14,3 +14,6 @@ export const addSeats = (api: ApiClient, id: string, seats: number) =>
 
 export const createEvent = (api: ApiClient, event: NewEvent) =>
   api.post<TicketEvent>('/api/events', event);
+
+export const updateEvent = (api: ApiClient, id: string, event: EventDetails) =>
+  api.put<TicketEvent>(eventPath(id), event);
