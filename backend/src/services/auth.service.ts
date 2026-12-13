@@ -34,12 +34,18 @@ export class AuthService {
   }
 
   async login({ email, password }: LoginInput): Promise<{ token: string; user: PublicUser }> {
+    const user = await this.verifyCredentials(email, password);
+
+    return { token: this.tokens.sign(user), user: toPublicUser(user) };
+  }
+
+  private async verifyCredentials(email: string, password: string): Promise<StoredUser> {
     const user = await this.users.findByEmail(email);
     const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !matches) {
       throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
     }
 
-    return { token: this.tokens.sign(user), user: toPublicUser(user) };
+    return user;
   }
 }
