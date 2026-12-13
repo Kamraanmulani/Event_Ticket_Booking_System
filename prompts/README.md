@@ -1,5 +1,7 @@
 # AI chat history
 
-Raw Claude Code sessions for this assessment.
+Raw Claude Code sessions for this assessment, one `.jsonl` file per session, as saved by the tool.
 
-- Credentials, personal details and the local user name are replaced with `[redacted]`.
+The only changes are redactions of credentials, personal information and local paths, marked
+`[redacted]` or similar. Pasted screenshots are redacted because they showed account details.
+No messages have been removed.
