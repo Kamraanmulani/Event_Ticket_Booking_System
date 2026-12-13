@@ -99,3 +99,52 @@ describe('deleting an event', () => {
     expect(await row()).toBeInTheDocument();
   });
 });
+
+describe('adding seats', () => {
+  const dialog = () => screen.getByRole('dialog', { name: 'Add seats' });
+  const field = () => within(dialog()).getByLabelText('Seats to add');
+  const submit = () => within(dialog()).getByRole('button', { name: 'Add seats' });
+
+  async function open() {
+    const user = renderApp('/admin/events', adminUser);
+    await user.click(await screen.findByRole('button', { name: 'Add seats to Indie Evening' }));
+    return user;
+  }
+
+  it('asks for a whole number of 1 or more', async () => {
+    const user = await open();
+
+    await user.type(field(), '0');
+    await user.click(submit());
+
+    expect(field()).toHaveAccessibleDescription('Enter a whole number, 1 or more');
+    expect(sent('POST')).toHaveLength(0);
+  });
+
+  it('adds them, says so and updates the table', async () => {
+    serve(() => {
+      events = [{ ...concert, seatsAvailable: 170 }];
+      return jsonResponse(events[0]);
+    });
+    const user = await open();
+
+    await user.type(field(), '50');
+    await user.click(submit());
+
+    expect(await screen.findByText('Added 50 seats to Indie Evening')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: '170' })).toBeInTheDocument();
+    expect(sent('POST')[0]?.[0]).toBe('http://localhost:4000/api/events/e1/add-seats');
+    expect(sent('POST')[0]?.[1]?.body).toBe('{"seats":50}');
+  });
+
+  it("keeps the dialog open with the server's message when refused", async () => {
+    serve(() => jsonResponse({ code: 'EVENT_NOT_FOUND', message: 'Event not found' }, 404));
+    const user = await open();
+
+    await user.type(field(), '5');
+    await user.click(submit());
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent('Event not found');
+  });
+});
