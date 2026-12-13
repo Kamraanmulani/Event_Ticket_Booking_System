@@ -28,3 +28,22 @@ function onlyErrors<Values>(errors: FieldErrors<Values>): FieldErrors<Values> {
 
 export const validateLogin = ({ email, password }: LoginValues) =>
   onlyErrors<LoginValues>({ email: emailError(email), password: passwordError(password) });
+
+export interface RegisterValues extends LoginValues {
+  name: string;
+}
+
+// bcrypt on the server ignores everything after this many bytes, so it refuses longer ones.
+const MAX_PASSWORD_BYTES = 72;
+
+function newPasswordError(password: string): string | undefined {
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return 'Password is too long';
+  return passwordError(password);
+}
+
+export const validateRegister = ({ name, email, password }: RegisterValues) =>
+  onlyErrors<RegisterValues>({
+    name: name.trim() ? undefined : 'Enter your name',
+    email: emailError(email),
+    password: newPasswordError(password),
+  });
