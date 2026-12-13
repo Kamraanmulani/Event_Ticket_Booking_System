@@ -1,11 +1,18 @@
-import { ConflictError, ForbiddenError, NotFoundError } from '../errors/app-error';
+import { ForbiddenError } from '../errors/app-error';
+import {
+  alreadyCancelledError,
+  bookingNotFoundError,
+  eventNotFoundError,
+  eventStartedError,
+  seatsExceededError,
+} from '../errors/domain-errors';
 import {
   BookingLedger,
   BookingStore,
   NewBooking,
   StoredBooking,
 } from '../repositories/booking.repository';
-import { SeatInventory, StoredEvent, eventNotFoundError } from '../repositories/event.repository';
+import { SeatInventory, StoredEvent } from '../repositories/event.repository';
 
 export interface BookingRequest {
   userId: string;
@@ -18,12 +25,6 @@ const totalPriceOf = (price: number, tickets: number) => Math.round(price * 100 
 
 /** event is null when it was deleted after the booking was cancelled. */
 export type BookingWithEvent = StoredBooking & { event: StoredEvent | null };
-
-const alreadyStartedError = () =>
-  new ConflictError('This event has already started', 'EVENT_ALREADY_STARTED');
-
-const alreadyCancelledError = () =>
-  new ConflictError('This booking is already cancelled', 'ALREADY_CANCELLED');
 
 export class BookingService {
   constructor(
@@ -74,14 +75,14 @@ export class BookingService {
 
   private async assertCanCancel(bookingId: string, userId: string): Promise<void> {
     const booking = await this.bookings.findById(bookingId);
-    if (!booking) throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+    if (!booking) throw bookingNotFoundError();
     if (booking.userId !== userId) {
       throw new ForbiddenError('You can only cancel your own bookings');
     }
     if (booking.status === 'cancelled') throw alreadyCancelledError();
 
     const event = await this.seats.findById(booking.eventId);
-    if (!event || event.dateTime <= this.now()) throw alreadyStartedError();
+    if (!event || event.dateTime <= this.now()) throw eventStartedError();
   }
 
   private async saveBooking(booking: NewBooking): Promise<StoredBooking> {
@@ -117,7 +118,7 @@ export class BookingService {
   private async whyNotReserved(eventId: string): Promise<Error> {
     const event = await this.seats.findById(eventId);
     if (!event) return eventNotFoundError();
-    if (event.dateTime <= this.now()) return alreadyStartedError();
-    return new ConflictError(`Only ${event.seatsAvailable} seats are left`, 'SEATS_EXCEEDED');
+    if (event.dateTime <= this.now()) return eventStartedError();
+    return seatsExceededError(event.seatsAvailable);
   }
 }

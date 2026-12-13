@@ -1,5 +1,5 @@
 import { isValidObjectId } from 'mongoose';
-import { ConflictError, NotFoundError } from '../errors/app-error';
+import { eventCodeTakenError } from '../errors/domain-errors';
 import { onDuplicateKey } from './duplicate-key';
 import { buildEventQuery } from './event-query';
 import { EventCategory, EventModel } from '../models/event.model';
@@ -57,11 +57,6 @@ export interface SeatInventory {
   reserveSeats(id: string, tickets: number, now: Date): Promise<StoredEvent | null>;
   releaseSeats(id: string, tickets: number): Promise<void>;
 }
-
-export const eventCodeTakenError = (code: string) =>
-  new ConflictError(`An event with code ${code} already exists`, 'EVENT_CODE_TAKEN');
-
-export const eventNotFoundError = () => new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
 
 const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
   id: doc.id,

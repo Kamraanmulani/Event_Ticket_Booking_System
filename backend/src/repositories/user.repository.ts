@@ -1,4 +1,4 @@
-import { ConflictError } from '../errors/app-error';
+import { emailTakenError } from '../errors/domain-errors';
 import { onDuplicateKey } from './duplicate-key';
 import { UserModel, UserRole } from '../models/user.model';
 
@@ -18,9 +18,6 @@ export interface UserRepository {
   findByEmail(email: string): Promise<StoredUser | null>;
   create(user: NewUser): Promise<StoredUser>;
 }
-
-export const emailTakenError = () =>
-  new ConflictError('An account with this email already exists', 'EMAIL_TAKEN');
 
 const toStoredUser = (doc: InstanceType<typeof UserModel>): StoredUser => ({
   id: doc.id,

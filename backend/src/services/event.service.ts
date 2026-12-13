@@ -1,4 +1,9 @@
-import { ConflictError, ValidationError } from '../errors/app-error';
+import {
+  eventCodeTakenError,
+  eventHasBookingsError,
+  eventInPastError,
+  eventNotFoundError,
+} from '../errors/domain-errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import {
   EventDetails,
@@ -6,20 +11,12 @@ import {
   EventSearch,
   NewEvent,
   StoredEvent,
-  eventCodeTakenError,
-  eventNotFoundError,
 } from '../repositories/event.repository';
 
 function orNotFound(event: StoredEvent | null): StoredEvent {
   if (!event) throw eventNotFoundError();
   return event;
 }
-
-const hasBookingsError = () =>
-  new ConflictError(
-    'This event has confirmed bookings and cannot be deleted',
-    'EVENT_HAS_BOOKINGS',
-  );
 
 export class EventService {
   constructor(
@@ -64,10 +61,10 @@ export class EventService {
 
     // Business rule: an event with confirmed bookings cannot be deleted, so that
     // customers' booking data is not lost. Cancelled bookings do not block it.
-    if (await this.bookings.hasConfirmedForEvent(id)) throw hasBookingsError();
+    if (await this.bookings.hasConfirmedForEvent(id)) throw eventHasBookingsError();
 
     // The repository also refuses if a booking took seats but is not saved yet.
-    if (!(await this.events.delete(id))) throw hasBookingsError();
+    if (!(await this.events.delete(id))) throw eventHasBookingsError();
   }
 
   private async assertExists(id: string): Promise<void> {
@@ -76,7 +73,7 @@ export class EventService {
 
   private assertInFuture(dateTime: Date): void {
     if (dateTime <= this.now()) {
-      throw new ValidationError('The event date must be in the future');
+      throw eventInPastError();
     }
   }
 }

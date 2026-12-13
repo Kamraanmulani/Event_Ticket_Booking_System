@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
-import { UnauthorizedError } from '../errors/app-error';
+import { emailTakenError, invalidCredentialsError } from '../errors/domain-errors';
 import { TokenService } from './token.service';
-import { StoredUser, UserRepository, emailTakenError } from '../repositories/user.repository';
+import { StoredUser, UserRepository } from '../repositories/user.repository';
 import { LoginInput, RegisterInput } from '../validation/auth.schemas';
 
 const HASH_ROUNDS = 10;
@@ -43,7 +43,7 @@ export class AuthService {
     const user = await this.users.findByEmail(email);
     const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !matches) {
-      throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
+      throw invalidCredentialsError();
     }
 
     return user;
