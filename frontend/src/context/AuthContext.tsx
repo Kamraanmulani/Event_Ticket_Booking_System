@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useSta
 import { API_URL } from '../config';
 import { createApiClient } from '../services/apiClient';
 import * as authApi from '../services/authApi';
-import { clearSession, saveSession } from '../services/sessionStorage';
+import { clearSession, loadSession, saveSession } from '../services/sessionStorage';
 import type { Session, User } from '../types/user';
 
 interface AuthValue {
@@ -15,7 +15,7 @@ const AuthContext = createContext<AuthValue | null>(null);
 const api = createApiClient({ baseUrl: API_URL });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(loadSession);
 
   const login = useCallback(async (email: string, password: string) => {
     const next = await authApi.login(api, email, password);
