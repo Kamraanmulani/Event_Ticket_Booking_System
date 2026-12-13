@@ -1,0 +1,65 @@
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { normalUser } from '../test/fixtures';
+import { jsonResponse, mockFetch, sentRequest } from '../test/fetchMock';
+import { AuthProvider, useAuth } from './AuthContext';
+
+const session = { token: 'abc', user: normalUser };
+let fetchMock: ReturnType<typeof mockFetch>;
+
+beforeEach(() => {
+  localStorage.clear();
+  fetchMock = mockFetch();
+});
+
+const renderAuth = () => renderHook(useAuth, { wrapper: AuthProvider });
+
+describe('logging in and out', () => {
+  it('starts logged out', () => {
+    expect(renderAuth().result.current.user).toBeNull();
+  });
+
+  it('logs in with the email and password and remembers the session', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(session));
+    const { result } = renderAuth();
+
+    await act(() => result.current.login('asha@example.com', 'secret-password'));
+
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: 'http://localhost:4000/api/auth/login',
+      body: '{"email":"asha@example.com","password":"secret-password"}',
+    });
+    expect(result.current.user).toEqual(normalUser);
+    expect(Object.values({ ...localStorage }).join()).toContain('abc');
+  });
+
+  it('stays logged out and passes the error on when login fails', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' }, 401),
+    );
+    const { result } = renderAuth();
+
+    await expect(result.current.login('a@b.co', 'wrong')).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    expect(result.current.user).toBeNull();
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it('clears everything on logout', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(session));
+    const { result } = renderAuth();
+    await act(() => result.current.login('asha@example.com', 'secret-password'));
+
+    act(() => result.current.logout());
+
+    expect(result.current.user).toBeNull();
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it('explains a missing provider', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(() => renderHook(useAuth)).toThrow('useAuth must be used inside AuthProvider');
+  });
+});
