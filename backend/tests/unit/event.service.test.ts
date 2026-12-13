@@ -28,6 +28,11 @@ class FakeEventRepository implements EventRepository {
     return this.events;
   }
 
+  async addSeats(id: string, seats: number) {
+    const event = await this.findById(id);
+    return event && Object.assign(event, { seatsAvailable: event.seatsAvailable + seats });
+  }
+
   async create(event: NewEvent) {
     const stored = { ...event, id: '1', createdAt: new Date(), updatedAt: new Date() };
     this.events.push(stored);
@@ -90,5 +95,20 @@ describe('EventService.delete', () => {
 
   it('reports an unknown event', async () => {
     await expect(newService().delete('missing')).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe('EventService.addSeats', () => {
+  it('returns the event with the increased seat count', async () => {
+    const events = new FakeEventRepository();
+    const { id } = await events.create({ ...input });
+
+    await expect(newService(events).addSeats(id, 50)).resolves.toMatchObject({
+      seatsAvailable: 150,
+    });
+  });
+
+  it('reports an unknown event', async () => {
+    await expect(newService().addSeats('missing', 5)).rejects.toBeInstanceOf(NotFoundError);
   });
 });
