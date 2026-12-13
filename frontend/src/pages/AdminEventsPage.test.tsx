@@ -15,6 +15,7 @@ function serve(change: () => Response = () => jsonResponse({})) {
   );
 }
 
+const sent = (method: string) => fetchMock.mock.calls.filter(([, init]) => init?.method === method);
 const row = () => screen.findByRole('row', { name: /Indie Evening/ });
 
 beforeEach(() => {
@@ -50,5 +51,51 @@ describe('the admin events table', () => {
     renderApp('/admin/events', adminUser);
 
     expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+  });
+});
+
+describe('deleting an event', () => {
+  const dialog = () => screen.getByRole('dialog', { name: 'Delete this event?' });
+
+  async function askToDelete() {
+    const user = renderApp('/admin/events', adminUser);
+    await user.click(await screen.findByRole('button', { name: 'Delete Indie Evening' }));
+    return user;
+  }
+
+  it('asks first', async () => {
+    const user = await askToDelete();
+    expect(dialog()).toHaveTextContent('Indie Evening');
+
+    await user.click(within(dialog()).getByRole('button', { name: 'Keep event' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(sent('DELETE')).toHaveLength(0);
+  });
+
+  it('deletes, says so and updates the table', async () => {
+    serve(() => {
+      events = [];
+      return new Response(null, { status: 204 });
+    });
+    const user = await askToDelete();
+
+    await user.click(within(dialog()).getByRole('button', { name: 'Delete event' }));
+
+    expect(await screen.findByText('Deleted Indie Evening')).toBeInTheDocument();
+    expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+    expect(sent('DELETE')[0]?.[0]).toBe('http://localhost:4000/api/events/e1');
+  });
+
+  it('shows why the server refused and keeps the event', async () => {
+    const message = 'This event has confirmed bookings and cannot be deleted';
+    serve(() => jsonResponse({ code: 'EVENT_HAS_BOOKINGS', message }, 409));
+    const user = await askToDelete();
+
+    await user.click(within(dialog()).getByRole('button', { name: 'Delete event' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await row()).toBeInTheDocument();
   });
 });
