@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { saveSession } from '../services/sessionStorage';
 import { normalUser } from '../test/fixtures';
 import { jsonResponse, mockFetch, sentRequest } from '../test/fetchMock';
 import { AuthProvider, useAuth } from './AuthContext';
@@ -61,5 +62,24 @@ describe('logging in and out', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     expect(() => renderHook(useAuth)).toThrow('useAuth must be used inside AuthProvider');
+  });
+});
+
+describe('restoring a session after a reload', () => {
+  it('restores the saved user', () => {
+    saveSession(session);
+
+    expect(renderAuth().result.current.user).toEqual(normalUser);
+  });
+
+  it.each([
+    ['not JSON', '{oops'],
+    ['missing the token', JSON.stringify({ user: normalUser })],
+    ['missing the user', JSON.stringify({ token: 'abc' })],
+  ])('discards saved data that is %s', (_name, saved) => {
+    localStorage.setItem('event-tickets.session', saved);
+
+    expect(renderAuth().result.current.user).toBeNull();
+    expect(localStorage).toHaveLength(0);
   });
 });
