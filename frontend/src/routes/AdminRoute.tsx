@@ -1,12 +1,12 @@
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
+import { ProtectedRoute } from './ProtectedRoute';
 
 /** Layout route: its children are only for admins. */
 export function AdminRoute() {
   const { user } = useAuth();
-  const location = useLocation();
 
-  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
-  if (user.role !== 'ADMIN') return <Navigate to="/" replace />;
-  return <Outlet />;
+  if (user && user.role !== 'ADMIN') return <Navigate to="/" replace />;
+  if (user) return <Outlet />;
+  return <ProtectedRoute />;
 }
