@@ -1,13 +1,15 @@
 import { AuthPanel } from '../components/auth/AuthPanel';
 import { FormField } from '../components/ui/FormField';
+import { useAuth } from '../context/AuthContext';
 import { useForm } from '../hooks/useForm';
 import { validateLogin } from '../utils/validation';
 
 export function LoginPage() {
+  const { login } = useAuth();
   const { handleSubmit, fieldProps } = useForm({
     initialValues: { email: '', password: '' },
     validate: validateLogin,
-    onSubmit: async () => {},
+    onSubmit: ({ email, password }) => login(email, password),
   });
 
   return (
