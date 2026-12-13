@@ -109,6 +109,8 @@ npm run test:coverage   # no server needed
 
 More detail: [backend README](backend/README.md) (environment variables, API with examples) and [frontend README](frontend/README.md).
 
+To put it online, follow the [deployment guide](docs/deployment.md).
+
 ## Screenshots
 
 | Screen        | Desktop                                                                             | Mobile                                                                             |
