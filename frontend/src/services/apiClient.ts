@@ -1,11 +1,14 @@
 export interface ApiClientOptions {
   baseUrl: string;
+  getToken?: () => string | null;
 }
 
-export function createApiClient({ baseUrl }: ApiClientOptions) {
+export function createApiClient({ baseUrl, getToken }: ApiClientOptions) {
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const headers = new Headers();
     if (body !== undefined) headers.set('Content-Type', 'application/json');
+    const token = getToken?.();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
 
     const response = await fetch(`${baseUrl}${path}`, {
       method,
