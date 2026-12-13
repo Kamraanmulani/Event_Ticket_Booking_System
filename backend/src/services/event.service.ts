@@ -15,6 +15,12 @@ function orNotFound(event: StoredEvent | null): StoredEvent {
   return event;
 }
 
+const hasBookingsError = () =>
+  new ConflictError(
+    'This event has confirmed bookings and cannot be deleted',
+    'EVENT_HAS_BOOKINGS',
+  );
+
 export class EventService {
   constructor(
     private readonly events: EventRepository,
@@ -58,14 +64,10 @@ export class EventService {
 
     // Business rule: an event with confirmed bookings cannot be deleted, so that
     // customers' booking data is not lost. Cancelled bookings do not block it.
-    if (await this.bookings.hasConfirmedForEvent(id)) {
-      throw new ConflictError(
-        'This event has confirmed bookings and cannot be deleted',
-        'EVENT_HAS_BOOKINGS',
-      );
-    }
+    if (await this.bookings.hasConfirmedForEvent(id)) throw hasBookingsError();
 
-    await this.events.delete(id);
+    // The repository also refuses if a booking took seats but is not saved yet.
+    if (!(await this.events.delete(id))) throw hasBookingsError();
   }
 
   private async assertExists(id: string): Promise<void> {

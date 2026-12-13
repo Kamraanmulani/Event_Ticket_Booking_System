@@ -43,7 +43,8 @@ export interface EventRepository {
   create(event: NewEvent): Promise<StoredEvent>;
   findById(id: string): Promise<StoredEvent | null>;
   update(id: string, details: EventDetails): Promise<StoredEvent | null>;
-  delete(id: string): Promise<void>;
+  /** Returns false, deleting nothing, while any booking holds seats. */
+  delete(id: string): Promise<boolean>;
   /** Adds to the current count in one atomic step. */
   addSeats(id: string, seats: number): Promise<StoredEvent | null>;
 }
@@ -108,7 +109,12 @@ export class MongoEventRepository implements EventRepository, SeatInventory {
   }
 
   async delete(id: string) {
-    await EventModel.findByIdAndDelete(id);
+    // Checked in the same operation as the delete, so a booking cannot slip in between.
+    const { deletedCount } = await EventModel.deleteOne({
+      _id: id,
+      seatsBooked: { $not: { $gt: 0 } },
+    });
+    return deletedCount === 1;
   }
 
   async addSeats(id: string, seats: number) {
@@ -127,13 +133,16 @@ export class MongoEventRepository implements EventRepository, SeatInventory {
     // Condition and decrement happen in one operation on one document, so it is atomic.
     const doc = await EventModel.findOneAndUpdate(
       { _id: id, dateTime: { $gt: now }, seatsAvailable: { $gte: tickets } },
-      { $inc: { seatsAvailable: -tickets } },
+      { $inc: { seatsAvailable: -tickets, seatsBooked: tickets } },
       { new: true },
     );
     return doc ? toStoredEvent(doc) : null;
   }
 
   async releaseSeats(id: string, tickets: number) {
-    await EventModel.updateOne({ _id: id }, { $inc: { seatsAvailable: tickets } });
+    await EventModel.updateOne(
+      { _id: id },
+      { $inc: { seatsAvailable: tickets, seatsBooked: -tickets } },
+    );
   }
 }

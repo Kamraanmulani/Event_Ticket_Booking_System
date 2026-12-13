@@ -18,6 +18,8 @@ const eventSchema = new Schema(
       min: 0,
       validate: { validator: Number.isInteger, message: 'seatsAvailable must be a whole number' },
     },
+    // Seats held by bookings, including ones still being saved. It blocks deletion.
+    seatsBooked: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
