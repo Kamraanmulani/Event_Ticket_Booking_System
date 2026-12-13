@@ -40,7 +40,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
           {status.label}
         </span>
       </div>
-      <dl className="ticket-tear grid grow grid-cols-2 gap-4 px-6 py-5">
+      <dl className="ticket-tear grid grow grid-cols-2 content-start gap-4 px-6 py-5">
         <Detail term="Tickets">{String(booking.tickets)}</Detail>
         <Detail term="Total price">{formatPrice(booking.totalPrice)}</Detail>
         <Detail term="Booked on">{formatDate(booking.bookedAt)}</Detail>
