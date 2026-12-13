@@ -1,3 +1,7 @@
+import { errorFromResponse, networkError } from './ApiError';
+
+export { ApiError } from './ApiError';
+
 export interface ApiClientOptions {
   baseUrl: string;
   getToken?: () => string | null;
@@ -14,7 +18,11 @@ export function createApiClient({ baseUrl, getToken }: ApiClientOptions) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+    }).catch(() => {
+      throw networkError();
     });
+
+    if (!response.ok) throw await errorFromResponse(response);
 
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
