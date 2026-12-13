@@ -6,6 +6,17 @@ A full-stack app for booking event tickets, built test-first as a TDD kata. A RE
 
 Visitors register and log in, browse and search upcoming events, book tickets and cancel their bookings. Admins manage the events. The interesting rules are about money and seats: a booking keeps the price it was made at, seats can never be oversold, and every refusal says why.
 
+### Live demo
+
+https://frontend-rust-pi-96.vercel.app
+
+| Role  | Email               | Password   |
+| ----- | ------------------- | ---------- |
+| Admin | `admin@example.com` | `admin123` |
+| User  | `user@example.com`  | `user1234` |
+
+The API runs on a free plan and may sleep, so the first request can take a while. These logins are for the demo only; the accounts for a local setup are under [Demo login details](#demo-login-details).
+
 ### Features
 
 **Everyone who is logged in**
