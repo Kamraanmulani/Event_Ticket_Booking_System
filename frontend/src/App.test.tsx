@@ -20,7 +20,7 @@ const navLink = (name: string) =>
 describe('page titles', () => {
   it.each([
     ['/login', undefined, 'Log in'],
-    ['/register', undefined, 'Register'],
+    ['/register', undefined, 'Create your account'],
     ['/events', normalUser, 'Events'],
     ['/bookings', normalUser, 'My bookings'],
     ['/admin/events', adminUser, 'Manage events'],
