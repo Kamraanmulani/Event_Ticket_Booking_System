@@ -7,8 +7,10 @@ import { useBooking } from '../hooks/useBooking';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { useEvents } from '../hooks/useEvents';
 import { filterProblem, toSearchQuery } from '../utils/eventQuery';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function EventsPage() {
+  usePageTitle('Events');
   const { filters, setFilter, clearFilters, clearCount } = useEventFilters();
   const problem = filterProblem(filters);
 

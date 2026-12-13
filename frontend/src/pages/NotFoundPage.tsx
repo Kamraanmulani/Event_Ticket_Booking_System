@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <div className="max-w-prose">
       <h1 className="text-4xl font-extrabold">Page not found</h1>

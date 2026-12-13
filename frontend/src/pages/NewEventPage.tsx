@@ -9,8 +9,10 @@ import {
   toEventDetails,
   validateNewEvent,
 } from '../utils/eventForm';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NewEventPage() {
+  usePageTitle('Add event');
   const { api } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();

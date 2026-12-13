@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 interface AuthPanelProps {
   title: string;
@@ -8,6 +9,7 @@ interface AuthPanelProps {
 }
 
 export function AuthPanel({ title, children, footer }: AuthPanelProps) {
+  usePageTitle(title);
   return (
     <section className="mx-auto max-w-md overflow-hidden rounded-ticket bg-surface shadow-lift">
       <div className="p-6 sm:p-8">

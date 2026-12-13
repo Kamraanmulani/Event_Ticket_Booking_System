@@ -5,8 +5,10 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { useCancellation } from '../hooks/useCancellation';
 import { useMyBookings } from '../hooks/useMyBookings';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function MyBookingsPage() {
+  usePageTitle('My bookings');
   return (
     <>
       <h1 className="text-4xl font-extrabold">My bookings</h1>

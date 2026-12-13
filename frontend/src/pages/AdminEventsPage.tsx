@@ -8,8 +8,10 @@ import { LoadingBlock } from '../components/ui/LoadingBlock';
 import { useEventDeletion } from '../hooks/useEventDeletion';
 import { useEvents } from '../hooks/useEvents';
 import { useSeatAddition } from '../hooks/useSeatAddition';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function AdminEventsPage() {
+  usePageTitle('Manage events');
   return (
     <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

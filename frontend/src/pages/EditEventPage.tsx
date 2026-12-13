@@ -14,8 +14,10 @@ import {
   toFormValues,
   validateEventDetails,
 } from '../utils/eventForm';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function EditEventPage() {
+  usePageTitle('Edit event');
   return (
     <>
       <h1 className="mb-8 text-4xl font-extrabold">Edit event</h1>
