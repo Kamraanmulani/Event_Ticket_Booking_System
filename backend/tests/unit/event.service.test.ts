@@ -1,4 +1,5 @@
-import { ConflictError, ValidationError } from '../../src/errors/app-error';
+import { ConflictError, NotFoundError, ValidationError } from '../../src/errors/app-error';
+import { BookingRepository } from '../../src/repositories/booking.repository';
 import { EventRepository, NewEvent, StoredEvent } from '../../src/repositories/event.repository';
 import { EventService } from '../../src/services/event.service';
 
@@ -18,6 +19,11 @@ class FakeEventRepository implements EventRepository {
     return event && Object.assign(event, details);
   }
 
+  async delete(id: string) {
+    const index = this.events.findIndex((event) => event.id === id);
+    if (index >= 0) this.events.splice(index, 1);
+  }
+
   async create(event: NewEvent) {
     const stored = { ...event, id: '1', createdAt: new Date(), updatedAt: new Date() };
     this.events.push(stored);
@@ -26,7 +32,11 @@ class FakeEventRepository implements EventRepository {
 }
 
 const NOW = new Date('2030-01-01T12:00:00Z');
-const newService = () => new EventService(new FakeEventRepository(), () => NOW);
+const bookingsWith = (confirmed: boolean): BookingRepository => ({
+  hasConfirmedForEvent: async () => confirmed,
+});
+const newService = (events = new FakeEventRepository(), hasBookings = false) =>
+  new EventService(events, bookingsWith(hasBookings), () => NOW);
 const input: NewEvent = {
   code: 'RCK-001',
   name: 'Rock Night',
@@ -53,5 +63,28 @@ describe('EventService.create', () => {
     await service.create(input);
 
     await expect(service.create(input)).rejects.toBeInstanceOf(ConflictError);
+  });
+});
+
+describe('EventService.delete', () => {
+  it('removes an event that has no confirmed bookings', async () => {
+    const events = new FakeEventRepository();
+    const { id } = await events.create(input);
+
+    await newService(events).delete(id);
+
+    expect(events.events).toHaveLength(0);
+  });
+
+  it('keeps an event that still has confirmed bookings', async () => {
+    const events = new FakeEventRepository();
+    const { id } = await events.create(input);
+
+    await expect(newService(events, true).delete(id)).rejects.toBeInstanceOf(ConflictError);
+    expect(events.events).toHaveLength(1);
+  });
+
+  it('reports an unknown event', async () => {
+    await expect(newService().delete('missing')).rejects.toBeInstanceOf(NotFoundError);
   });
 });
