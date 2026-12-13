@@ -26,6 +26,7 @@ export interface EventRepository {
   create(event: NewEvent): Promise<StoredEvent>;
   findById(id: string): Promise<StoredEvent | null>;
   update(id: string, details: EventDetails): Promise<StoredEvent | null>;
+  delete(id: string): Promise<void>;
 }
 
 export const eventCodeTakenError = (code: string) =>
@@ -72,5 +73,9 @@ export class MongoEventRepository implements EventRepository {
       () => eventCodeTakenError(details.code),
     );
     return doc ? toStoredEvent(doc) : null;
+  }
+
+  async delete(id: string) {
+    await EventModel.findByIdAndDelete(id);
   }
 }

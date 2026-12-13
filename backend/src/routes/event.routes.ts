@@ -13,5 +13,7 @@ export function createEventRouter(controller: EventController, authenticated: Re
 
   router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
 
+  router.delete('/:id', requireAdmin, controller.delete);
+
   return router;
 }

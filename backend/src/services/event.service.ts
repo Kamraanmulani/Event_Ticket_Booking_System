@@ -1,4 +1,5 @@
-import { ValidationError } from '../errors/app-error';
+import { ConflictError, ValidationError } from '../errors/app-error';
+import { BookingRepository } from '../repositories/booking.repository';
 import {
   EventDetails,
   EventRepository,
@@ -11,6 +12,7 @@ import {
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: BookingRepository,
     // Injected so tests can decide what "now" is.
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -32,6 +34,21 @@ export class EventService {
     const updated = await this.events.update(id, details);
     if (!updated) throw eventNotFoundError();
     return updated;
+  }
+
+  async delete(id: string): Promise<void> {
+    if (!(await this.events.findById(id))) throw eventNotFoundError();
+
+    // Business rule: an event with confirmed bookings cannot be deleted, so that
+    // customers' booking data is not lost. Cancelled bookings do not block it.
+    if (await this.bookings.hasConfirmedForEvent(id)) {
+      throw new ConflictError(
+        'This event has confirmed bookings and cannot be deleted',
+        'EVENT_HAS_BOOKINGS',
+      );
+    }
+
+    await this.events.delete(id);
   }
 
   private assertInFuture(dateTime: Date): void {

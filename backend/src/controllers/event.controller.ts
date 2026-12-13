@@ -8,6 +8,11 @@ export class EventController {
     res.json(await this.events.update(String(req.params.id), req.body));
   };
 
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await this.events.delete(String(req.params.id));
+    res.status(204).end();
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     res.status(201).json(await this.events.create(req.body));
   };

@@ -5,6 +5,7 @@ import { EventController } from './controllers/event.controller';
 import { authenticate } from './middleware/authenticate';
 import { errorHandler } from './middleware/error-handler';
 import { notFound } from './middleware/not-found';
+import { MongoBookingRepository } from './repositories/booking.repository';
 import { MongoEventRepository } from './repositories/event.repository';
 import { MongoUserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
@@ -19,7 +20,8 @@ export function createApp() {
   const tokens = new TokenService(loadJwtConfig());
   const authService = new AuthService(new MongoUserRepository(), tokens);
   const authController = new AuthController(authService);
-  const eventController = new EventController(new EventService(new MongoEventRepository()));
+  const eventService = new EventService(new MongoEventRepository(), new MongoBookingRepository());
+  const eventController = new EventController(eventService);
 
   app.use(express.json());
   app.use('/api/health', healthRouter);
