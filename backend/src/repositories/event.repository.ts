@@ -21,7 +21,13 @@ export interface StoredEvent extends NewEvent {
   updatedAt: Date;
 }
 
+export interface EventFilter {
+  startsAfter: Date;
+}
+
 export interface EventRepository {
+  /** Matching events, earliest first. */
+  find(filter: EventFilter): Promise<StoredEvent[]>;
   findByCode(code: string): Promise<StoredEvent | null>;
   create(event: NewEvent): Promise<StoredEvent>;
   findById(id: string): Promise<StoredEvent | null>;
@@ -48,6 +54,11 @@ const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
 });
 
 export class MongoEventRepository implements EventRepository {
+  async find({ startsAfter }: EventFilter) {
+    const docs = await EventModel.find({ dateTime: { $gt: startsAfter } }).sort({ dateTime: 1 });
+    return docs.map(toStoredEvent);
+  }
+
   async findByCode(code: string) {
     const doc = await EventModel.findOne({ code });
     return doc ? toStoredEvent(doc) : null;

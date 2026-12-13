@@ -17,6 +17,10 @@ export class EventService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  async listUpcoming(): Promise<StoredEvent[]> {
+    return this.events.find({ startsAfter: this.now() });
+  }
+
   async create(event: NewEvent): Promise<StoredEvent> {
     this.assertInFuture(event.dateTime);
     if (await this.events.findByCode(event.code)) throw eventCodeTakenError(event.code);

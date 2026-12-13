@@ -9,6 +9,7 @@ export function createEventRouter(controller: EventController, authenticated: Re
   // Every event endpoint needs a valid token.
   router.use(authenticated);
 
+  router.get('/', controller.list);
   router.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
 
   router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);

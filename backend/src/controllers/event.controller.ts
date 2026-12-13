@@ -13,6 +13,10 @@ export class EventController {
     res.status(204).end();
   };
 
+  list = async (_req: Request, res: Response): Promise<void> => {
+    res.json(await this.events.listUpcoming());
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     res.status(201).json(await this.events.create(req.body));
   };
