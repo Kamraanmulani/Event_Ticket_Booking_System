@@ -7,6 +7,6 @@ module.exports = {
   // Connects to the separate test database, builds indexes, clears data between tests.
   setupFiles: ['<rootDir>/tests/setup/env.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup/database.ts'],
-  collectCoverageFrom: ['src/**/*.ts', '!src/server.ts', '!src/seed/**'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/server.ts', '!src/seed/seed.ts'],
   coverageDirectory: 'coverage',
 };
