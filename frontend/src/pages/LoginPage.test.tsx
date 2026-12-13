@@ -85,3 +85,24 @@ describe('after logging in', () => {
     expect(await heading('Events')).toBeInTheDocument();
   });
 });
+
+describe('while and after the server answers', () => {
+  it('disables the button and says it is working', async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+
+    await logIn(renderApp('/login'));
+
+    expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled();
+  });
+
+  it("shows the server's message and lets the user try again", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' }, 401),
+    );
+
+    await logIn(renderApp('/login'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
+    expect(submit()).toBeEnabled();
+  });
+});
