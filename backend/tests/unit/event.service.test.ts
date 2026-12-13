@@ -9,6 +9,15 @@ class FakeEventRepository implements EventRepository {
     return this.events.find((event) => event.code === code) ?? null;
   }
 
+  async findById(id: string) {
+    return this.events.find((event) => event.id === id) ?? null;
+  }
+
+  async update(id: string, details: Partial<NewEvent>) {
+    const event = await this.findById(id);
+    return event && Object.assign(event, details);
+  }
+
   async create(event: NewEvent) {
     const stored = { ...event, id: '1', createdAt: new Date(), updatedAt: new Date() };
     this.events.push(stored);
