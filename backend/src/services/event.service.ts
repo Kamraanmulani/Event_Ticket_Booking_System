@@ -26,7 +26,7 @@ export class EventService {
 
   async update(id: string, details: EventDetails): Promise<StoredEvent> {
     this.assertInFuture(details.dateTime);
-    if (!(await this.events.findById(id))) throw eventNotFoundError();
+    await this.assertExists(id);
 
     const owner = await this.events.findByCode(details.code);
     if (owner && owner.id !== id) throw eventCodeTakenError(details.code);
@@ -37,7 +37,7 @@ export class EventService {
   }
 
   async delete(id: string): Promise<void> {
-    if (!(await this.events.findById(id))) throw eventNotFoundError();
+    await this.assertExists(id);
 
     // Business rule: an event with confirmed bookings cannot be deleted, so that
     // customers' booking data is not lost. Cancelled bookings do not block it.
@@ -49,6 +49,10 @@ export class EventService {
     }
 
     await this.events.delete(id);
+  }
+
+  private async assertExists(id: string): Promise<void> {
+    if (!(await this.events.findById(id))) throw eventNotFoundError();
   }
 
   private assertInFuture(dateTime: Date): void {
