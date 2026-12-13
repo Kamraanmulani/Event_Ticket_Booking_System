@@ -46,6 +46,12 @@ export class EventService {
     return updated;
   }
 
+  async addSeats(id: string, seats: number): Promise<StoredEvent> {
+    const updated = await this.events.addSeats(id, seats);
+    if (!updated) throw eventNotFoundError();
+    return updated;
+  }
+
   async delete(id: string): Promise<void> {
     await this.assertExists(id);
 

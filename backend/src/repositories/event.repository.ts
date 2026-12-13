@@ -44,6 +44,8 @@ export interface EventRepository {
   findById(id: string): Promise<StoredEvent | null>;
   update(id: string, details: EventDetails): Promise<StoredEvent | null>;
   delete(id: string): Promise<void>;
+  /** Adds to the current count in one atomic step. */
+  addSeats(id: string, seats: number): Promise<StoredEvent | null>;
 }
 
 export const eventCodeTakenError = (code: string) =>
@@ -99,5 +101,16 @@ export class MongoEventRepository implements EventRepository {
 
   async delete(id: string) {
     await EventModel.findByIdAndDelete(id);
+  }
+
+  async addSeats(id: string, seats: number) {
+    if (!isValidObjectId(id)) return null;
+    // $inc, not read-then-write, so a booking or another addition cannot be overwritten.
+    const doc = await EventModel.findByIdAndUpdate(
+      id,
+      { $inc: { seatsAvailable: seats } },
+      { new: true },
+    );
+    return doc ? toStoredEvent(doc) : null;
   }
 }
