@@ -6,9 +6,10 @@ import { DebouncedField } from './DebouncedField';
 interface EventFiltersProps {
   filters: Filters;
   onChange: (name: FilterName, value: string) => void;
+  onClear: () => void;
 }
 
-export function EventFilters({ filters, onChange }: EventFiltersProps) {
+export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) {
   /** Binds a field to the filter of the same name. */
   const text = (name: FilterName) => ({
     value: filters[name],
@@ -39,6 +40,15 @@ export function EventFilters({ filters, onChange }: EventFiltersProps) {
         <DebouncedField label="Min price" inputMode="decimal" {...text('minPrice')} />
         <DebouncedField label="Max price" inputMode="decimal" {...text('maxPrice')} />
       </div>
+      {Object.values(filters).some(Boolean) && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="cursor-pointer font-semibold text-brand underline underline-offset-4"
+        >
+          Clear filters
+        </button>
+      )}
     </form>
   );
 }

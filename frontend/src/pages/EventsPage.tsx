@@ -7,14 +7,19 @@ import { useEvents } from '../hooks/useEvents';
 import { filterProblem, toSearchQuery } from '../utils/eventQuery';
 
 export function EventsPage() {
-  const { filters, setFilter } = useEventFilters();
+  const { filters, setFilter, clearFilters, clearCount } = useEventFilters();
   const problem = filterProblem(filters);
 
   return (
     <>
       <h1 className="text-4xl font-extrabold">Events</h1>
       <p className="mt-2 mb-8 text-muted">Coming up, soonest first.</p>
-      <EventFilters filters={filters} onChange={setFilter} />
+      <EventFilters
+        key={clearCount}
+        filters={filters}
+        onChange={setFilter}
+        onClear={clearFilters}
+      />
       {problem ? (
         <EmptyState title="Check your filters" message={problem} />
       ) : (
