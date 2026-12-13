@@ -80,7 +80,10 @@ describe('moving between login and register', () => {
   });
 
   it('keeps the page the visitor first asked for', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ token: 'abc', user: normalUser }));
+    // Registering makes two calls, and each reply body can be read only once.
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(normalUser, 201))
+      .mockResolvedValueOnce(jsonResponse({ token: 'abc', user: normalUser }));
     const user = renderApp('/bookings');
     await user.click(screen.getByRole('link', { name: 'Create an account' }));
 
