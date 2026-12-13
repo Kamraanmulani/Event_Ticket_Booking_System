@@ -26,3 +26,38 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
 
   return { port, mongoUri: env.MONGODB_URI };
 }
+
+export interface SeedAccount {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface SeedConfig {
+  admin: SeedAccount;
+  demoUser: SeedAccount;
+}
+
+const MIN_PASSWORD_LENGTH = 8;
+
+function readAccount(env: NodeJS.ProcessEnv, prefix: string, defaultName: string): SeedAccount {
+  const required = (key: string) => {
+    const value = env[`${prefix}_${key}`];
+    if (!value) throw new Error(`${prefix}_${key} must be set (see .env.example)`);
+    return value;
+  };
+  const email = required('EMAIL').trim().toLowerCase();
+  const password = required('PASSWORD');
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`${prefix}_PASSWORD must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
+  return { name: env[`${prefix}_NAME`] || defaultName, email, password };
+}
+
+// Passwords come from the environment so that none is committed to the repository.
+export function loadSeedConfig(env: NodeJS.ProcessEnv = process.env): SeedConfig {
+  return {
+    admin: readAccount(env, 'ADMIN', 'Admin'),
+    demoUser: readAccount(env, 'DEMO_USER', 'Demo User'),
+  };
+}

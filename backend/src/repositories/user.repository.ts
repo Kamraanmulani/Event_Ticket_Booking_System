@@ -39,4 +39,9 @@ export class MongoUserRepository implements UserRepository {
     const insert = async () => toStoredUser(await UserModel.create(user));
     return onDuplicateKey(insert, emailTakenError);
   }
+
+  /** Creates or overwrites the account with this email. Used only by the seed script. */
+  async upsert({ email, ...account }: NewUser & { role: UserRole }) {
+    await UserModel.updateOne({ email }, { $set: account }, { upsert: true, runValidators: true });
+  }
 }

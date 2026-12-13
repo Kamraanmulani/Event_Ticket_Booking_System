@@ -147,4 +147,13 @@ export class MongoEventRepository implements EventRepository, SeatInventory {
     const docs = await EventModel.find({ _id: { $in: ids } });
     return docs.map(toStoredEvent);
   }
+
+  /** Seeding only: refreshes the details but never resets the seats of an existing event. */
+  async upsertByCode({ code, seatsAvailable, ...details }: NewEvent) {
+    await EventModel.updateOne(
+      { code },
+      { $set: details, $setOnInsert: { seatsAvailable } },
+      { upsert: true, runValidators: true },
+    );
+  }
 }
