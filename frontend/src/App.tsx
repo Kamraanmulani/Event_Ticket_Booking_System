@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './components/layout/AppLayout';
+import { ToastProvider } from './context/ToastContext';
 import { AdminEventsPage } from './pages/AdminEventsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -12,22 +13,24 @@ import { ProtectedRoute } from './routes/ProtectedRoute';
 
 export function App() {
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route element={<GuestRoute />}>
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
+    <ToastProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route element={<GuestRoute />}>
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route index element={<Navigate to="/events" replace />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="bookings" element={<MyBookingsPage />} />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="admin/events" element={<AdminEventsPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route index element={<Navigate to="/events" replace />} />
-          <Route path="events" element={<EventsPage />} />
-          <Route path="bookings" element={<MyBookingsPage />} />
-        </Route>
-        <Route element={<AdminRoute />}>
-          <Route path="admin/events" element={<AdminEventsPage />} />
-        </Route>
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </ToastProvider>
   );
 }

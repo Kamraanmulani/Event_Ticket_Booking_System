@@ -1,7 +1,9 @@
+import { BookingModal } from '../components/events/BookingModal';
 import { EventFilters } from '../components/events/EventFilters';
 import { EventGrid, EventGridSkeleton } from '../components/events/EventGrid';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { useBooking } from '../hooks/useBooking';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { useEvents } from '../hooks/useEvents';
 import { filterProblem, toSearchQuery } from '../utils/eventQuery';
@@ -30,7 +32,8 @@ export function EventsPage() {
 }
 
 function EventResults({ query }: { query: string }) {
-  const { state, retry } = useEvents(query);
+  const { state, retry, reload } = useEvents(query);
+  const booking = useBooking(reload);
 
   if (state.status === 'loading') return <EventGridSkeleton />;
   if (state.status === 'error') {
@@ -43,5 +46,19 @@ function EventResults({ query }: { query: string }) {
       <EmptyState title="No upcoming events" message="New events will appear here." />
     );
   }
-  return <EventGrid events={state.events} onBook={() => {}} />;
+  const selected = state.events.find((event) => event.id === booking.selectedId);
+
+  return (
+    <>
+      <EventGrid events={state.events} onBook={booking.open} />
+      {selected && (
+        <BookingModal
+          key={selected.id}
+          event={selected}
+          onConfirm={(tickets) => booking.book(selected, tickets)}
+          onClose={booking.close}
+        />
+      )}
+    </>
+  );
 }
