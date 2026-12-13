@@ -84,6 +84,7 @@ describe('deleting an event', () => {
 
     expect(await screen.findByText('Deleted Indie Evening')).toBeInTheDocument();
     expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
     expect(sent('DELETE')[0]?.[0]).toBe('http://localhost:4000/api/events/e1');
   });
 

@@ -148,6 +148,8 @@ describe('cancelling a booking', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await screen.findByText('Cancelled')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+    // The button that was pressed is gone, so focus must not fall off the page.
+    expect(screen.getByRole('main')).toHaveFocus();
     expect(posts()[0]?.[0]).toBe('http://localhost:4000/api/bookings/b1/cancel');
   });
 
