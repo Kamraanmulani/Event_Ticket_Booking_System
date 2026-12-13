@@ -3,6 +3,7 @@ import { BookingRepository } from '../repositories/booking.repository';
 import {
   EventDetails,
   EventRepository,
+  EventSearch,
   NewEvent,
   StoredEvent,
   eventCodeTakenError,
@@ -19,6 +20,11 @@ export class EventService {
 
   async listUpcoming(): Promise<StoredEvent[]> {
     return this.events.find({ startsAfter: this.now() });
+  }
+
+  /** Past events are excluded whatever the criteria say. */
+  async search(criteria: EventSearch): Promise<StoredEvent[]> {
+    return this.events.find({ ...criteria, startsAfter: this.now() });
   }
 
   async create(event: NewEvent): Promise<StoredEvent> {

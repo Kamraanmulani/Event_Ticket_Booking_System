@@ -21,7 +21,17 @@ export interface StoredEvent extends NewEvent {
   updatedAt: Date;
 }
 
-export interface EventFilter {
+export interface EventSearch {
+  q?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+export interface EventFilter extends EventSearch {
   startsAfter: Date;
 }
 
@@ -54,8 +64,25 @@ const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
 });
 
 export class MongoEventRepository implements EventRepository {
-  async find({ startsAfter }: EventFilter) {
-    const docs = await EventModel.find({ dateTime: { $gt: startsAfter } }).sort({ dateTime: 1 });
+  async find(filter: EventFilter) {
+    const { startsAfter, q, venue, category, from, to, minPrice, maxPrice } = filter;
+    // User text is escaped so it is matched literally and cannot inject a pattern.
+    const contains = (text: string) => ({
+      $regex: text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      $options: 'i',
+    });
+    const docs = await EventModel.find({
+      dateTime: { $gt: startsAfter, ...(from && { $gte: from }), ...(to && { $lte: to }) },
+      ...(q && { name: contains(q) }),
+      ...(venue && { venue: contains(venue) }),
+      ...(category && { category }),
+      ...((minPrice !== undefined || maxPrice !== undefined) && {
+        price: {
+          ...(minPrice !== undefined && { $gte: minPrice }),
+          ...(maxPrice !== undefined && { $lte: maxPrice }),
+        },
+      }),
+    }).sort({ dateTime: 1 });
     return docs.map(toStoredEvent);
   }
 

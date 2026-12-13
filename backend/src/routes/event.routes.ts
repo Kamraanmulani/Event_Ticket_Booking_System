@@ -2,7 +2,12 @@ import { RequestHandler, Router } from 'express';
 import { EventController } from '../controllers/event.controller';
 import { requireAdmin } from '../middleware/require-admin';
 import { validateBody } from '../middleware/validate-body';
-import { createEventSchema, updateEventSchema } from '../validation/event.schemas';
+import { validateQuery } from '../middleware/validate-query';
+import {
+  createEventSchema,
+  searchEventsSchema,
+  updateEventSchema,
+} from '../validation/event.schemas';
 
 export function createEventRouter(controller: EventController, authenticated: RequestHandler) {
   const router = Router();
@@ -10,6 +15,8 @@ export function createEventRouter(controller: EventController, authenticated: Re
   router.use(authenticated);
 
   router.get('/', controller.list);
+  // Keep /search above the /:id routes, or "search" would be read as an event id.
+  router.get('/search', validateQuery(searchEventsSchema), controller.search);
   router.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
 
   router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);

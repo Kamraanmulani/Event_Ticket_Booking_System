@@ -31,3 +31,49 @@ export const createEventSchema = z.object({
 
 // Same rules as create, minus seats: those change only through add-seats and bookings.
 export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
+
+const isoDateOnly = z.iso.date();
+
+/** Accepts a date or a date-time. A date on its own covers that whole day (UTC). */
+const dateBound = (name: string, timeOfDay: string) =>
+  z
+    .union([isoDateOnly, z.iso.datetime({ offset: true })], {
+      error: `${name} must be a date (YYYY-MM-DD) or an ISO 8601 date-time`,
+    })
+    .transform(
+      (value) => new Date(isoDateOnly.safeParse(value).success ? `${value}T${timeOfDay}Z` : value),
+    );
+
+const priceBound = (name: string) =>
+  z
+    .string()
+    .regex(/^\d+(\.\d+)?$/, `${name} must be a number of 0 or more`)
+    .transform(Number);
+
+// A search form sends empty strings for untouched fields; they mean "no filter".
+const dropEmpty = (query: object) =>
+  Object.fromEntries(Object.entries(query).filter(([, value]) => value !== ''));
+
+export const searchEventsSchema = z.preprocess(
+  (query) => dropEmpty(query as object),
+  z
+    // Strict, so a misspelt filter is reported instead of silently returning everything.
+    .strictObject({
+      q: z.string(),
+      venue: z.string(),
+      category: createEventSchema.shape.category,
+      from: dateBound('from', '00:00:00.000'),
+      to: dateBound('to', '23:59:59.999'),
+      minPrice: priceBound('minPrice'),
+      maxPrice: priceBound('maxPrice'),
+    })
+    .partial()
+    .refine(({ from, to }) => !from || !to || from <= to, 'from cannot be after to')
+    .refine(
+      ({ minPrice, maxPrice }) =>
+        minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+      'minPrice cannot be above maxPrice',
+    ),
+);
+
+export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;
