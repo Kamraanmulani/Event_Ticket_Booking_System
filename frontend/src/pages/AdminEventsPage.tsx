@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 import { AdminEventTable } from '../components/admin/AdminEventTable';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { LoadingBlock } from '../components/ui/LoadingBlock';
+import { useEventDeletion } from '../hooks/useEventDeletion';
 import { useEvents } from '../hooks/useEvents';
 
 export function AdminEventsPage() {
@@ -26,14 +28,35 @@ export function AdminEventsPage() {
 }
 
 function ManagedEvents() {
-  const { state, retry } = useEvents('');
+  const { state, retry, reload } = useEvents('');
+  const deletion = useEventDeletion(reload);
 
   if (state.status === 'loading') return <LoadingBlock label="Loading events…" />;
   if (state.status === 'error') {
     return <ErrorState title="Events did not load" message={state.message} onRetry={retry} />;
   }
-  if (state.data.length === 0) {
-    return <EmptyState title="No upcoming events" message="Add one to start selling tickets." />;
-  }
-  return <AdminEventTable events={state.data} onAddSeats={() => {}} onDelete={() => {}} />;
+  const { pending } = deletion;
+
+  return (
+    <>
+      {state.data.length === 0 ? (
+        <EmptyState title="No upcoming events" message="Add one to start selling tickets." />
+      ) : (
+        <AdminEventTable events={state.data} onAddSeats={() => {}} onDelete={deletion.ask} />
+      )}
+      {pending && (
+        <ConfirmDialog
+          key={pending.id}
+          title="Delete this event?"
+          confirmLabel="Delete event"
+          busyLabel="Deleting…"
+          cancelLabel="Keep event"
+          onConfirm={() => deletion.confirm(pending)}
+          onCancel={deletion.dismiss}
+        >
+          {pending.name} will be removed. This cannot be undone.
+        </ConfirmDialog>
+      )}
+    </>
+  );
 }

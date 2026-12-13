@@ -4,3 +4,7 @@ import type { ApiClient } from './apiClient';
 /** Upcoming events: all of them, or those matching a search query string. */
 export const listEvents = (api: ApiClient, query: string) =>
   api.get<TicketEvent[]>(query ? `/api/events/search?${query}` : '/api/events');
+
+const eventPath = (id: string) => `/api/events/${encodeURIComponent(id)}`;
+
+export const deleteEvent = (api: ApiClient, id: string) => api.delete(eventPath(id));
