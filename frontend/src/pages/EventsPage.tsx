@@ -43,5 +43,5 @@ function EventResults({ query }: { query: string }) {
       <EmptyState title="No upcoming events" message="New events will appear here." />
     );
   }
-  return <EventGrid events={state.events} />;
+  return <EventGrid events={state.events} onBook={() => {}} />;
 }
