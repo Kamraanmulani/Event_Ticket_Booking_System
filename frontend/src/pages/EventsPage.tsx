@@ -39,18 +39,18 @@ function EventResults({ query }: { query: string }) {
   if (state.status === 'error') {
     return <ErrorState title="Events did not load" message={state.message} onRetry={retry} />;
   }
-  if (state.events.length === 0) {
+  if (state.data.length === 0) {
     return query ? (
       <EmptyState title="No events match your filters" message="Try removing a filter." />
     ) : (
       <EmptyState title="No upcoming events" message="New events will appear here." />
     );
   }
-  const selected = state.events.find((event) => event.id === booking.selectedId);
+  const selected = state.data.find((event) => event.id === booking.selectedId);
 
   return (
     <>
-      <EventGrid events={state.events} onBook={booking.open} />
+      <EventGrid events={state.data} onBook={booking.open} />
       {selected && (
         <BookingModal
           key={selected.id}
