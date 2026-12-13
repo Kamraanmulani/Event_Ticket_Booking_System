@@ -1,6 +1,6 @@
 import { RequestHandler } from 'express';
 import { UnauthorizedError } from '../errors/app-error';
-import { AuthUser, TokenService } from '../services/token.service';
+import { AuthUser, TokenVerifier } from '../services/token.service';
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -16,7 +16,7 @@ function readBearerToken(header = ''): string {
   return token;
 }
 
-function verifyToken(tokens: TokenService, token: string): AuthUser {
+function verifyToken(tokens: TokenVerifier, token: string): AuthUser {
   try {
     return tokens.verify(token);
   } catch {
@@ -25,7 +25,7 @@ function verifyToken(tokens: TokenService, token: string): AuthUser {
 }
 
 export const authenticate =
-  (tokens: TokenService): RequestHandler =>
+  (tokens: TokenVerifier): RequestHandler =>
   (req, _res, next) => {
     req.user = verifyToken(tokens, readBearerToken(req.headers.authorization));
     next();

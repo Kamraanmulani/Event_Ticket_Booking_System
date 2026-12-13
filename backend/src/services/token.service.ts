@@ -7,7 +7,17 @@ export interface AuthUser {
   role: UserRole;
 }
 
-export class TokenService {
+// Callers depend on the one half they use, not on JWT.
+export interface TokenIssuer {
+  sign(user: AuthUser): string;
+}
+
+export interface TokenVerifier {
+  /** Throws when the token is not valid. */
+  verify(token: string): AuthUser;
+}
+
+export class TokenService implements TokenIssuer, TokenVerifier {
   constructor(private readonly config: JwtConfig) {}
 
   sign({ id, role }: AuthUser): string {

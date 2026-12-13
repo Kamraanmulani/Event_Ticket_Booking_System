@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { emailTakenError, invalidCredentialsError } from '../errors/domain-errors';
-import { TokenService } from './token.service';
+import { TokenIssuer } from './token.service';
 import { StoredUser, UserRepository } from '../repositories/user.repository';
 import { LoginInput, RegisterInput } from '../validation/auth.schemas';
 
@@ -22,7 +22,7 @@ const toPublicUser = ({ id, name, email, role, createdAt }: StoredUser): PublicU
 export class AuthService {
   constructor(
     private readonly users: UserRepository,
-    private readonly tokens: TokenService,
+    private readonly tokens: TokenIssuer,
   ) {}
 
   async register({ name, email, password }: RegisterInput): Promise<PublicUser> {
