@@ -37,3 +37,35 @@ describe('events page', () => {
     expect(sentRequest(fetchMock).headers.get('Authorization')).toBe('Bearer abc');
   });
 });
+
+describe('events page without events to show', () => {
+  const unavailable = () =>
+    jsonResponse({ code: 'INTERNAL_ERROR', message: 'Something broke on our side' }, 500);
+
+  it('says when there are no upcoming events', async () => {
+    fetchMock.mockResolvedValue(jsonResponse([]));
+
+    renderApp('/events', normalUser);
+
+    expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Upcoming events' })).not.toBeInTheDocument();
+  });
+
+  it('shows what went wrong when loading fails', async () => {
+    fetchMock.mockResolvedValue(unavailable());
+
+    renderApp('/events', normalUser);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something broke on our side');
+  });
+
+  it('loads again on "Try again"', async () => {
+    fetchMock.mockResolvedValueOnce(unavailable()).mockResolvedValueOnce(jsonResponse([concert]));
+    const user = renderApp('/events', normalUser);
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Indie Evening' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
