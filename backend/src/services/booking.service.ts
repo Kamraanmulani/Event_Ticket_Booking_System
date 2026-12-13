@@ -1,6 +1,11 @@
 import { ConflictError } from '../errors/app-error';
-import { BookingStore, NewBooking, StoredBooking } from '../repositories/booking.repository';
-import { SeatInventory, eventNotFoundError } from '../repositories/event.repository';
+import {
+  BookingLedger,
+  BookingStore,
+  NewBooking,
+  StoredBooking,
+} from '../repositories/booking.repository';
+import { SeatInventory, StoredEvent, eventNotFoundError } from '../repositories/event.repository';
 
 export interface BookingRequest {
   userId: string;
@@ -11,10 +16,13 @@ export interface BookingRequest {
 // Rounded in cents, because 19.99 * 3 is 59.97000000000001 in floating point.
 const totalPriceOf = (price: number, tickets: number) => Math.round(price * 100 * tickets) / 100;
 
+/** event is null when it was deleted after the booking was cancelled. */
+export type BookingWithEvent = StoredBooking & { event: StoredEvent | null };
+
 export class BookingService {
   constructor(
     private readonly seats: SeatInventory,
-    private readonly bookings: BookingStore,
+    private readonly bookings: BookingStore & BookingLedger,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -31,6 +39,15 @@ export class BookingService {
       // event is as it was at the instant the seats were taken, so this is that price.
       totalPrice: totalPriceOf(event.price, tickets),
     });
+  }
+
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    const bookings = await this.bookings.findByUser(userId);
+    // One query for all the events, rather than one per booking.
+    const events = await this.seats.findByIds(bookings.map((booking) => booking.eventId));
+    const byId = new Map(events.map((event) => [event.id, event]));
+
+    return bookings.map((booking) => ({ ...booking, event: byId.get(booking.eventId) ?? null }));
   }
 
   private async saveBooking(booking: NewBooking): Promise<StoredBooking> {

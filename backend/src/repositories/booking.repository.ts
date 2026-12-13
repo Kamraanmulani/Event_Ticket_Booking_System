@@ -26,6 +26,12 @@ export interface BookingStore {
   findById(id: string): Promise<StoredBooking | null>;
 }
 
+/** Reading and changing bookings that already exist. */
+export interface BookingLedger {
+  /** Newest first. */
+  findByUser(userId: string): Promise<StoredBooking[]>;
+}
+
 const toStoredBooking = (doc: InstanceType<typeof BookingModel>): StoredBooking => ({
   id: doc.id,
   userId: String(doc.user),
@@ -36,7 +42,7 @@ const toStoredBooking = (doc: InstanceType<typeof BookingModel>): StoredBooking 
   bookedAt: doc.bookedAt,
 });
 
-export class MongoBookingRepository implements BookingRepository, BookingStore {
+export class MongoBookingRepository implements BookingRepository, BookingStore, BookingLedger {
   async hasConfirmedForEvent(eventId: string) {
     return (await BookingModel.exists({ event: eventId, status: 'confirmed' })) !== null;
   }
@@ -53,5 +59,10 @@ export class MongoBookingRepository implements BookingRepository, BookingStore {
   async findById(id: string) {
     const doc = await BookingModel.findById(id);
     return doc ? toStoredBooking(doc) : null;
+  }
+
+  async findByUser(userId: string) {
+    const docs = await BookingModel.find({ user: userId }).sort({ bookedAt: -1, _id: -1 });
+    return docs.map(toStoredBooking);
   }
 }

@@ -4,6 +4,7 @@ import { authenticate } from './middleware/authenticate';
 import { errorHandler } from './middleware/error-handler';
 import { notFound } from './middleware/not-found';
 import { createAuthRouter } from './routes/auth.routes';
+import { createBookingRouter } from './routes/booking.routes';
 import { createEventRouter } from './routes/event.routes';
 import { healthRouter } from './routes/health.routes';
 
@@ -18,6 +19,7 @@ export function createApp() {
     '/api/events',
     createEventRouter(eventController, bookingController, authenticate(tokens)),
   );
+  app.use('/api/bookings', createBookingRouter(bookingController, authenticate(tokens)));
   app.use(notFound);
   app.use(errorHandler);
 

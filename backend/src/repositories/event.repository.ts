@@ -52,6 +52,7 @@ export interface EventRepository {
 /** The part of event storage that booking needs. */
 export interface SeatInventory {
   findById(id: string): Promise<StoredEvent | null>;
+  findByIds(ids: string[]): Promise<StoredEvent[]>;
   /** Takes the seats only if the event has not started and still has enough. */
   reserveSeats(id: string, tickets: number, now: Date): Promise<StoredEvent | null>;
   releaseSeats(id: string, tickets: number): Promise<void>;
@@ -144,5 +145,10 @@ export class MongoEventRepository implements EventRepository, SeatInventory {
       { _id: id },
       { $inc: { seatsAvailable: tickets, seatsBooked: -tickets } },
     );
+  }
+
+  async findByIds(ids: string[]) {
+    const docs = await EventModel.find({ _id: { $in: ids } });
+    return docs.map(toStoredEvent);
   }
 }
