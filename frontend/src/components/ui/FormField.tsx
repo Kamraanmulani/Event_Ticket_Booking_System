@@ -19,7 +19,7 @@ export function FormField({ label, error, ...input }: FormFieldProps) {
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="mt-1.5 w-full rounded-control border border-muted/50 bg-surface px-3.5 py-2.5 aria-invalid:border-danger"
+        className="mt-1.5 w-full rounded-control border border-field bg-surface px-3.5 py-2.5 aria-invalid:border-danger"
       />
       {error && (
         <p id={errorId} className="mt-1.5 text-sm font-medium text-danger">
