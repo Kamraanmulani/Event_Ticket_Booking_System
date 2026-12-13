@@ -1,3 +1,4 @@
+import type { MyBooking } from '../types/booking';
 import type { TicketEvent } from '../types/event';
 
 /** Why the event cannot be booked, in words for the user, or null when it can. */
@@ -15,4 +16,12 @@ export function clampTickets(requested: number, seats: number): number {
 /** Added up in paise, so that 0.1 x 3 is 0.3 and not 0.30000000000000004. */
 export function totalPrice(price: number, tickets: number): number {
   return (Math.round(price * 100) * tickets) / 100;
+}
+
+/** Only a confirmed booking of an event that has not started yet. */
+export function canCancel(
+  { status, event }: Pick<MyBooking, 'status' | 'event'>,
+  now = new Date(),
+): boolean {
+  return status === 'confirmed' && event !== null && new Date(event.dateTime) > now;
 }
