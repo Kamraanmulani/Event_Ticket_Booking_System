@@ -136,3 +136,31 @@ describe('clearing and going back', () => {
     expect(lastUrl()).toBe(`${searchUrl}?venue=arena`);
   });
 });
+
+describe('the filter panel on a small screen', () => {
+  const toggle = (name = 'Filters') => screen.getByRole('button', { name });
+
+  it('starts closed and opens and closes from the Filters button', async () => {
+    const user = renderApp('/events', normalUser);
+    const panelId = toggle().getAttribute('aria-controls') ?? '';
+    const panel = document.getElementById(panelId);
+
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveClass('max-md:hidden');
+
+    await user.click(toggle());
+
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveClass('max-md:hidden');
+
+    await user.click(toggle());
+
+    expect(panel).toHaveClass('max-md:hidden');
+  });
+
+  it('says how many filters are set while closed', () => {
+    renderApp('/events?q=indie&venue=arena&category=concert', normalUser);
+
+    expect(toggle('Filters (2)')).toBeInTheDocument();
+  });
+});
