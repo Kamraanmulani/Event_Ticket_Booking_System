@@ -1,19 +1,20 @@
-import { useSearchParams } from 'react-router';
+import { EventFilters } from '../components/events/EventFilters';
 import { EventGrid, EventGridSkeleton } from '../components/events/EventGrid';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { useEventFilters } from '../hooks/useEventFilters';
 import { useEvents } from '../hooks/useEvents';
-import { filterProblem, readFilters, toSearchQuery } from '../utils/eventQuery';
+import { filterProblem, toSearchQuery } from '../utils/eventQuery';
 
 export function EventsPage() {
-  const [params] = useSearchParams();
-  const filters = readFilters(params);
+  const { filters, setFilter } = useEventFilters();
   const problem = filterProblem(filters);
 
   return (
     <>
       <h1 className="text-4xl font-extrabold">Events</h1>
       <p className="mt-2 mb-8 text-muted">Coming up, soonest first.</p>
+      <EventFilters filters={filters} onChange={setFilter} />
       {problem ? (
         <EmptyState title="Check your filters" message={problem} />
       ) : (
