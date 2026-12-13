@@ -10,6 +10,11 @@ import {
   eventNotFoundError,
 } from '../repositories/event.repository';
 
+function orNotFound(event: StoredEvent | null): StoredEvent {
+  if (!event) throw eventNotFoundError();
+  return event;
+}
+
 export class EventService {
   constructor(
     private readonly events: EventRepository,
@@ -41,15 +46,11 @@ export class EventService {
     const owner = await this.events.findByCode(details.code);
     if (owner && owner.id !== id) throw eventCodeTakenError(details.code);
 
-    const updated = await this.events.update(id, details);
-    if (!updated) throw eventNotFoundError();
-    return updated;
+    return orNotFound(await this.events.update(id, details));
   }
 
   async addSeats(id: string, seats: number): Promise<StoredEvent> {
-    const updated = await this.events.addSeats(id, seats);
-    if (!updated) throw eventNotFoundError();
-    return updated;
+    return orNotFound(await this.events.addSeats(id, seats));
   }
 
   async delete(id: string): Promise<void> {
@@ -68,7 +69,7 @@ export class EventService {
   }
 
   private async assertExists(id: string): Promise<void> {
-    if (!(await this.events.findById(id))) throw eventNotFoundError();
+    orNotFound(await this.events.findById(id));
   }
 
   private assertInFuture(dateTime: Date): void {
