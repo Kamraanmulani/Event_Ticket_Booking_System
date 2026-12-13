@@ -9,18 +9,24 @@ declare module 'express-serve-static-core' {
   }
 }
 
+function readBearerToken(header = ''): string {
+  const [scheme, token] = header.split(' ');
+  if (scheme !== 'Bearer' || !token) throw new UnauthorizedError('A Bearer token is required');
+
+  return token;
+}
+
+function verifyToken(tokens: TokenService, token: string): AuthUser {
+  try {
+    return tokens.verify(token);
+  } catch {
+    throw new UnauthorizedError('Token is invalid or has expired');
+  }
+}
+
 export const authenticate =
   (tokens: TokenService): RequestHandler =>
   (req, _res, next) => {
-    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-    if (scheme !== 'Bearer' || !token) {
-      throw new UnauthorizedError('A Bearer token is required');
-    }
-
-    try {
-      req.user = tokens.verify(token);
-    } catch {
-      throw new UnauthorizedError('Token is invalid or has expired');
-    }
+    req.user = verifyToken(tokens, readBearerToken(req.headers.authorization));
     next();
   };
