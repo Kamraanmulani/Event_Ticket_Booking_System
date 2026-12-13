@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { jsonResponse, mockFetch, sentRequest } from '../test/fetchMock';
-import { createApiClient } from './apiClient';
+import { ApiError, createApiClient } from './apiClient';
 
 const baseUrl = 'http://api.test';
 let fetchMock: ReturnType<typeof mockFetch>;
@@ -56,5 +56,47 @@ describe('authentication', () => {
     await createApiClient({ baseUrl, getToken: () => null }).get('/api/events');
 
     expect(sentRequest(fetchMock).headers.has('Authorization')).toBe(false);
+  });
+});
+
+describe('errors', () => {
+  const get = () => createApiClient({ baseUrl }).get('/api/events');
+
+  it('turns the backend error body into an ApiError', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ code: 'SEATS_EXCEEDED', message: 'Only 2 seats are left' }, 409),
+    );
+
+    const error = await get().catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 409,
+      code: 'SEATS_EXCEEDED',
+      message: 'Only 2 seats are left',
+    });
+  });
+
+  it.each([
+    ['an HTML page', '<h1>Bad gateway</h1>'],
+    ['JSON of another shape', '{"oops":true}'],
+  ])('gives a readable ApiError when the error reply is %s', async (_name, body) => {
+    fetchMock.mockResolvedValue(new Response(body, { status: 502 }));
+
+    await expect(get()).rejects.toMatchObject({
+      status: 502,
+      code: 'UNKNOWN_ERROR',
+      message: 'Something went wrong. Please try again.',
+    });
+  });
+
+  it('gives a readable ApiError when the server cannot be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(get()).rejects.toMatchObject({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'Cannot reach the server. Check your connection and try again.',
+    });
   });
 });
