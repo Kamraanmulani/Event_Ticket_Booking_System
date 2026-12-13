@@ -41,7 +41,8 @@ describe('login form validation', () => {
 
     await user.type(email(), 'a');
 
-    expect(email()).not.toBeInvalid();
-    expect(password()).toBeInvalid();
+    // aria-invalid is the form's verdict; toBeInvalid() would add the browser's own email check.
+    expect(email()).toHaveAttribute('aria-invalid', 'false');
+    expect(password()).toHaveAttribute('aria-invalid', 'true');
   });
 });
