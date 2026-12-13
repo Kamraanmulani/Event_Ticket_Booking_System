@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { concert, normalUser } from '../test/fixtures';
 import { jsonResponse, mockFetch } from '../test/fetchMock';
@@ -36,5 +36,57 @@ describe('filters in the address', () => {
 
     expect(screen.getByText('The minimum price is above the maximum price')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('the search bar and filter panel', () => {
+  const field = (label: string) => screen.getByLabelText(label);
+
+  it('shows the filters that are in the address', () => {
+    renderApp(
+      '/events?q=indie&venue=arena&category=sports&from=2027-01-01&maxPrice=50',
+      normalUser,
+    );
+
+    expect(field('Search by name')).toHaveValue('indie');
+    expect(field('Venue')).toHaveValue('arena');
+    expect(field('Category')).toHaveValue('sports');
+    expect(field('From date')).toHaveValue('2027-01-01');
+    expect(field('Max price')).toHaveValue('50');
+  });
+
+  it.each([
+    ['Search by name', 'jazz', 'q=jazz'],
+    ['Venue', 'hall', 'venue=hall'],
+    ['Min price', '10', 'minPrice=10'],
+    ['Max price', '90', 'maxPrice=90'],
+  ])('searches after typing into "%s"', async (label, text, query) => {
+    const user = renderApp('/events', normalUser);
+
+    await user.type(field(label), text);
+
+    await waitFor(() => expect(lastUrl()).toBe(`${searchUrl}?${query}`));
+    // One request for the first load and one for the finished text, none per keystroke.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('searches as soon as a category is chosen, keeping text still being typed', async () => {
+    const user = renderApp('/events', normalUser);
+
+    await user.type(field('Search by name'), 'jazz');
+    await user.selectOptions(field('Category'), 'concert');
+
+    expect(lastUrl()).toBe(`${searchUrl}?category=concert`);
+    await waitFor(() => expect(lastUrl()).toBe(`${searchUrl}?q=jazz&category=concert`));
+  });
+
+  it('searches between two dates', async () => {
+    const user = renderApp('/events', normalUser);
+
+    await user.type(field('From date'), '2027-01-01');
+    await user.type(field('To date'), '2027-01-31');
+
+    await waitFor(() => expect(lastUrl()).toContain('to='));
+    expect(lastUrl()).toContain('from=');
   });
 });
