@@ -24,6 +24,10 @@ class FakeEventRepository implements EventRepository {
     if (index >= 0) this.events.splice(index, 1);
   }
 
+  async find() {
+    return this.events;
+  }
+
   async create(event: NewEvent) {
     const stored = { ...event, id: '1', createdAt: new Date(), updatedAt: new Date() };
     this.events.push(stored);
