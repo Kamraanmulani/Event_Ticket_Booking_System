@@ -23,6 +23,8 @@ Each side has its own `CLAUDE.md` with commands and conventions. Work only in th
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
+   Always commit with `git commit --cleanup=verbatim`; without it Git merges the two empty lines into one.
+
    The `.githooks/commit-msg` hook rejects commits without it. If the hook is not active, run `git config core.hooksPath .githooks`.
 4. Never commit `.env`, secrets, `node_modules`, or coverage output.
 5. Do not move to the next step while any test is red.
