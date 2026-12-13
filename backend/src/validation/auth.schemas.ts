@@ -20,3 +20,11 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+// No format or length rules here: a bad value is just a failed login.
+export const loginSchema = z.object({
+  email: z.string({ error: 'Email is required' }).trim().toLowerCase().min(1, 'Email is required'),
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;

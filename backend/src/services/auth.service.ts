@@ -1,8 +1,12 @@
 import bcrypt from 'bcrypt';
+import { UnauthorizedError } from '../errors/app-error';
+import { TokenService } from './token.service';
 import { StoredUser, UserRepository, emailTakenError } from '../repositories/user.repository';
-import { RegisterInput } from '../validation/auth.schemas';
+import { LoginInput, RegisterInput } from '../validation/auth.schemas';
 
 const HASH_ROUNDS = 10;
+// Compared against when the email is unknown, so both failures take about as long.
+const DUMMY_HASH = bcrypt.hashSync('no-such-account', HASH_ROUNDS);
 
 export type PublicUser = Omit<StoredUser, 'passwordHash'>;
 
@@ -16,7 +20,10 @@ const toPublicUser = ({ id, name, email, role, createdAt }: StoredUser): PublicU
 });
 
 export class AuthService {
-  constructor(private readonly users: UserRepository) {}
+  constructor(
+    private readonly users: UserRepository,
+    private readonly tokens: TokenService,
+  ) {}
 
   async register({ name, email, password }: RegisterInput): Promise<PublicUser> {
     if (await this.users.findByEmail(email)) throw emailTakenError();
@@ -24,5 +31,15 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
 
     return toPublicUser(await this.users.create({ name, email, passwordHash }));
+  }
+
+  async login({ email, password }: LoginInput): Promise<{ token: string; user: PublicUser }> {
+    const user = await this.users.findByEmail(email);
+    const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+    if (!user || !matches) {
+      throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
+    }
+
+    return { token: this.tokens.sign(user), user: toPublicUser(user) };
   }
 }
