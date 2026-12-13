@@ -90,3 +90,49 @@ describe('the search bar and filter panel', () => {
     expect(lastUrl()).toContain('from=');
   });
 });
+
+describe('clearing and going back', () => {
+  const field = (label: string) => screen.getByLabelText(label);
+  const clear = () => screen.queryByRole('button', { name: 'Clear filters' });
+  const back = () => screen.getByRole('button', { name: 'Browser back' });
+
+  it('offers "Clear filters" only when something is filtered', () => {
+    renderApp('/events', normalUser);
+
+    expect(clear()).not.toBeInTheDocument();
+  });
+
+  it('empties every filter and shows all events again', async () => {
+    const user = renderApp('/events?q=indie&venue=arena&category=concert', normalUser);
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(field('Search by name')).toHaveValue('');
+    expect(field('Venue')).toHaveValue('');
+    expect(field('Category')).toHaveValue('');
+    expect(lastUrl()).toBe('http://localhost:4000/api/events');
+    expect(clear()).not.toBeInTheDocument();
+  });
+
+  it('also drops text that has not been searched yet', async () => {
+    const user = renderApp('/events?category=concert', normalUser);
+    await user.type(field('Venue'), 'hall');
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(field('Venue')).toHaveValue('');
+    expect(lastUrl()).toBe('http://localhost:4000/api/events');
+  });
+
+  it('restores the earlier filters with the back button', async () => {
+    const user = renderApp('/events?venue=arena', normalUser);
+    await user.selectOptions(field('Category'), 'concert');
+
+    await user.click(back());
+
+    expect(field('Category')).toHaveValue('');
+    expect(field('Venue')).toHaveValue('arena');
+    expect(lastUrl()).toBe(`${searchUrl}?venue=arena`);
+  });
+});
