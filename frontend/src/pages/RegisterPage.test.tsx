@@ -9,6 +9,8 @@ let fetchMock: ReturnType<typeof mockFetch>;
 beforeEach(() => {
   localStorage.clear();
   fetchMock = mockFetch();
+  // Anything not queued by a test is the events page asking for its list.
+  fetchMock.mockImplementation(async () => jsonResponse([]));
 });
 
 const name = () => screen.getByLabelText('Name');
