@@ -1,23 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import * as eventsApi from '../services/eventsApi';
 import type { TicketEvent } from '../types/event';
 
-type EventsState = { status: 'loading' } | { status: 'ready'; events: TicketEvent[] };
+type Outcome = { status: 'ready'; events: TicketEvent[] } | { status: 'error'; message: string };
+type EventsState = Outcome | { status: 'loading' };
 
-export function useEvents(): EventsState {
+export function useEvents() {
   const { api } = useAuth();
-  const [state, setState] = useState<EventsState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ attempt: number; outcome: Outcome }>();
 
   useEffect(() => {
     let isCurrent = true;
-    eventsApi.listUpcoming(api).then((events) => {
-      if (isCurrent) setState({ status: 'ready', events });
-    });
+    const settle = (outcome: Outcome) => {
+      if (isCurrent) setResult({ attempt, outcome });
+    };
+    eventsApi.listUpcoming(api).then(
+      (events) => settle({ status: 'ready', events }),
+      (error: Error) => settle({ status: 'error', message: error.message }),
+    );
     return () => {
       isCurrent = false;
     };
-  }, [api]);
+  }, [api, attempt]);
 
-  return state;
+  const retry = useCallback(() => setAttempt((current) => current + 1), []);
+
+  // A result from an earlier attempt means the latest one is still loading.
+  const state: EventsState = result?.attempt === attempt ? result.outcome : { status: 'loading' };
+
+  return { state, retry };
 }
