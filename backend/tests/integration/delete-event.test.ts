@@ -1,7 +1,8 @@
 import { Types } from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import { BookingModel, BookingStatus } from '../../src/models/booking.model';
+import { BookingModel } from '../../src/models/booking.model';
+import { BookingStatus } from '../../src/domain/constants';
 import { EventModel } from '../../src/models/event.model';
 import { MongoEventRepository } from '../../src/repositories/event.repository';
 import { bearer } from '../helpers/auth';

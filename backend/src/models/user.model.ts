@@ -1,7 +1,5 @@
 import { InferSchemaType, Schema, model } from 'mongoose';
-
-export const USER_ROLES = ['USER', 'ADMIN'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+import { USER_ROLES } from '../domain/constants';
 
 const userSchema = new Schema(
   {

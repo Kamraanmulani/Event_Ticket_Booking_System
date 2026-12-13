@@ -1,6 +1,6 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { JwtConfig } from '../config/env';
-import { UserRole } from '../models/user.model';
+import { UserRole } from '../domain/constants';
 
 export interface AuthUser {
   id: string;

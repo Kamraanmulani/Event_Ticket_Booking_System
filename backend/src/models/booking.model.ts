@@ -1,7 +1,5 @@
 import { InferSchemaType, Schema, model } from 'mongoose';
-
-export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const;
-export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+import { BOOKING_STATUSES } from '../domain/constants';
 
 const bookingSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },

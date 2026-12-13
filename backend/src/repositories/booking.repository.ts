@@ -1,5 +1,6 @@
 import { isValidObjectId, Types } from 'mongoose';
-import { BookingModel, BookingStatus } from '../models/booking.model';
+import { BookingModel } from '../models/booking.model';
+import { BookingStatus } from '../domain/constants';
 
 export interface BookingRepository {
   hasConfirmedForEvent(eventId: string): Promise<boolean>;

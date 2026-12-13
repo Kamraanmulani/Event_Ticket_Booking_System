@@ -1,5 +1,5 @@
 import { loadJwtConfig } from '../../src/config/env';
-import { UserRole } from '../../src/models/user.model';
+import { UserRole } from '../../src/domain/constants';
 import { TokenService } from '../../src/services/token.service';
 
 const tokens = new TokenService(loadJwtConfig());

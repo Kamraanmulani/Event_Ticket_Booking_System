@@ -1,6 +1,7 @@
 import { emailTakenError } from '../errors/domain-errors';
 import { onDuplicateKey } from './duplicate-key';
-import { UserModel, UserRole } from '../models/user.model';
+import { UserModel } from '../models/user.model';
+import { UserRole } from '../domain/constants';
 
 export interface NewUser {
   name: string;

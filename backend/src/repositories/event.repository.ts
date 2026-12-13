@@ -2,7 +2,8 @@ import { isValidObjectId } from 'mongoose';
 import { eventCodeTakenError } from '../errors/domain-errors';
 import { onDuplicateKey } from './duplicate-key';
 import { buildEventQuery } from './event-query';
-import { EventCategory, EventModel } from '../models/event.model';
+import { EventModel } from '../models/event.model';
+import { EventCategory } from '../domain/constants';
 
 export interface NewEvent {
   code: string;

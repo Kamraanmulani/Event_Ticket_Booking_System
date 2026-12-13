@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EVENT_CATEGORIES } from '../models/event.model';
+import { EVENT_CATEGORIES } from '../domain/constants';
 
 const requiredText = (label: string) =>
   z
