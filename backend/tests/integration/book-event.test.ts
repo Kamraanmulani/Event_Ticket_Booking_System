@@ -177,4 +177,18 @@ describe('POST /api/events/:id/book', () => {
     await expect(seatsOf(event.id)).resolves.toBe(0);
     await expect(BookingModel.countDocuments()).resolves.toBe(5);
   });
+
+  it('gives the seats back in the database when the booking cannot be saved', async () => {
+    const event = await createEvent();
+    const create = jest.spyOn(BookingModel, 'create').mockRejectedValue(new Error('disk full'));
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const response = await book(event.id, { tickets: 4 });
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({ code: 'INTERNAL_ERROR', message: 'Something went wrong' });
+    create.mockRestore();
+    log.mockRestore();
+    await expectNothingBooked(event.id);
+  });
 });

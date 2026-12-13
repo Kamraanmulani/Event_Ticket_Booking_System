@@ -42,3 +42,54 @@ describe('BookingService.book', () => {
     );
   });
 });
+
+describe('BookingService.book when saving the booking fails', () => {
+  const failure = new Error('insert failed');
+  let log: jest.SpyInstance;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => log.mockRestore());
+
+  it('gives the seats back and reports the original error', async () => {
+    const { seats, bookings, service } = setup();
+    jest.spyOn(bookings, 'create').mockRejectedValue(failure);
+
+    await expect(service.book(request)).rejects.toBe(failure);
+    expect(seats.event.seatsAvailable).toBe(10);
+  });
+
+  it('keeps the seats and succeeds when the booking was saved after all', async () => {
+    const { seats, bookings, service } = setup();
+    const save = bookings.create.bind(bookings);
+    // The write reaches the database but the reply is lost.
+    jest.spyOn(bookings, 'create').mockImplementation(async (booking) => {
+      await save(booking);
+      throw failure;
+    });
+
+    await expect(service.book(request)).resolves.toMatchObject({ status: 'confirmed' });
+    expect(seats.event.seatsAvailable).toBe(8);
+  });
+
+  it('keeps the seats when it cannot tell whether the booking was saved', async () => {
+    const { seats, bookings, service } = setup();
+    jest.spyOn(bookings, 'create').mockRejectedValue(failure);
+    jest.spyOn(bookings, 'findById').mockRejectedValue(new Error('database unreachable'));
+
+    await expect(service.book(request)).rejects.toBe(failure);
+    // Selling too few is recoverable; selling the same seat twice is not.
+    expect(seats.event.seatsAvailable).toBe(8);
+    expect(log).toHaveBeenCalled();
+  });
+
+  it('logs and reports the original error when the seats cannot be given back', async () => {
+    const { seats, bookings, service } = setup();
+    jest.spyOn(bookings, 'create').mockRejectedValue(failure);
+    jest.spyOn(seats, 'releaseSeats').mockRejectedValue(new Error('still down'));
+
+    await expect(service.book(request)).rejects.toBe(failure);
+    expect(log).toHaveBeenCalled();
+  });
+});
