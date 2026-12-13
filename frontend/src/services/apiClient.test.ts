@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, mockFetch, sentRequest } from '../test/fetchMock';
 import { ApiError, createApiClient } from './apiClient';
 
@@ -98,5 +98,38 @@ describe('errors', () => {
       code: 'NETWORK_ERROR',
       message: 'Cannot reach the server. Check your connection and try again.',
     });
+  });
+});
+
+describe('an expired or rejected session', () => {
+  const unauthorized = (code: string) => jsonResponse({ code, message: 'No' }, 401);
+
+  async function getWith(getToken: () => string | null) {
+    const onUnauthorized = vi.fn();
+    const client = createApiClient({ baseUrl, getToken, onUnauthorized });
+    await client.get('/api/events').catch(() => {});
+    return onUnauthorized;
+  }
+
+  it('is reported on a 401', async () => {
+    fetchMock.mockResolvedValue(unauthorized('UNAUTHORIZED'));
+
+    expect(await getWith(() => 'abc')).toHaveBeenCalledOnce();
+  });
+
+  it('is not reported for a wrong password, which is also a 401', async () => {
+    fetchMock.mockResolvedValue(unauthorized('INVALID_CREDENTIALS'));
+
+    expect(await getWith(() => null)).not.toHaveBeenCalled();
+  });
+
+  it('is not reported when a newer token replaced the rejected one', async () => {
+    let token = 'old';
+    fetchMock.mockImplementation(async () => {
+      token = 'new';
+      return unauthorized('UNAUTHORIZED');
+    });
+
+    expect(await getWith(() => token)).not.toHaveBeenCalled();
   });
 });
