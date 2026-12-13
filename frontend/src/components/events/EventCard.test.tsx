@@ -11,7 +11,7 @@ describe('EventCard', () => {
     for (const text of [
       'Concert',
       'City Arena',
-      'Fri, 15 Jan, 2027',
+      'Thu, 15 Jan, 2099',
       '6:30 pm',
       '₹750',
       '120 seats left',

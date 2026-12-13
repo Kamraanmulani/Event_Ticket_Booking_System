@@ -17,7 +17,7 @@ export const concert: TicketEvent = {
   name: 'Indie Evening',
   venue: 'City Arena',
   category: 'concert',
-  dateTime: new Date(2027, 0, 15, 18, 30).toISOString(),
+  dateTime: new Date(2099, 0, 15, 18, 30).toISOString(),
   price: 750,
   seatsAvailable: 120,
 };
