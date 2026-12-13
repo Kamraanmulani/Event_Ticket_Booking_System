@@ -15,6 +15,24 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand;
   }
+
+  /* Motion only answers something that happened: a dialog opening, a message arriving. */
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button {
+      transition:
+        background-color 150ms ease,
+        color 150ms ease;
+    }
+
+    dialog[open] {
+      animation: rise-in 180ms ease-out;
+    }
+
+    dialog[open]::backdrop {
+      animation: fade-in 180ms ease-out;
+    }
+  }
 }
 
 /*
@@ -42,5 +60,18 @@
 
   &::after {
     right: -0.75rem;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

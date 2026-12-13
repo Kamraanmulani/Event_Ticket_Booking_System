@@ -55,7 +55,7 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: (id: numb
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex w-full max-w-sm items-start gap-3 rounded-control px-4 py-3 font-medium text-surface shadow-lift ${toneClass[tone]}`}
+      className={`flex w-full max-w-sm items-start gap-3 rounded-control px-4 py-3 font-medium text-surface shadow-lift motion-safe:animate-[rise-in_180ms_ease-out] ${toneClass[tone]}`}
     >
       <p className="grow wrap-anywhere">{message}</p>
       <button
