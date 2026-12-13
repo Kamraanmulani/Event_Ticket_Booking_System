@@ -1,8 +1,10 @@
 import { RequestHandler, Router } from 'express';
+import { BookingController } from '../controllers/booking.controller';
 import { EventController } from '../controllers/event.controller';
 import { requireAdmin } from '../middleware/require-admin';
 import { validateBody } from '../middleware/validate-body';
 import { validateQuery } from '../middleware/validate-query';
+import { bookSchema } from '../validation/booking.schemas';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -10,7 +12,11 @@ import {
   updateEventSchema,
 } from '../validation/event.schemas';
 
-export function createEventRouter(controller: EventController, authenticated: RequestHandler) {
+export function createEventRouter(
+  controller: EventController,
+  bookings: BookingController,
+  authenticated: RequestHandler,
+) {
   const router = Router();
   // Every event endpoint needs a valid token.
   router.use(authenticated);
@@ -25,6 +31,8 @@ export function createEventRouter(controller: EventController, authenticated: Re
   router.delete('/:id', requireAdmin, controller.delete);
 
   router.post('/:id/add-seats', requireAdmin, validateBody(addSeatsSchema), controller.addSeats);
+
+  router.post('/:id/book', validateBody(bookSchema), bookings.book);
 
   return router;
 }

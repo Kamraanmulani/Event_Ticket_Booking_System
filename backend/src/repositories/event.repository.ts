@@ -48,6 +48,14 @@ export interface EventRepository {
   addSeats(id: string, seats: number): Promise<StoredEvent | null>;
 }
 
+/** The part of event storage that booking needs. */
+export interface SeatInventory {
+  findById(id: string): Promise<StoredEvent | null>;
+  /** Takes the seats only if the event has not started and still has enough. */
+  reserveSeats(id: string, tickets: number, now: Date): Promise<StoredEvent | null>;
+  releaseSeats(id: string, tickets: number): Promise<void>;
+}
+
 export const eventCodeTakenError = (code: string) =>
   new ConflictError(`An event with code ${code} already exists`, 'EVENT_CODE_TAKEN');
 
@@ -66,7 +74,7 @@ const toStoredEvent = (doc: InstanceType<typeof EventModel>): StoredEvent => ({
   updatedAt: doc.updatedAt,
 });
 
-export class MongoEventRepository implements EventRepository {
+export class MongoEventRepository implements EventRepository, SeatInventory {
   async find(filter: EventFilter) {
     const docs = await EventModel.find(buildEventQuery(filter)).sort({ dateTime: 1 });
     return docs.map(toStoredEvent);
@@ -112,5 +120,20 @@ export class MongoEventRepository implements EventRepository {
       { new: true },
     );
     return doc ? toStoredEvent(doc) : null;
+  }
+
+  async reserveSeats(id: string, tickets: number, now: Date) {
+    if (!isValidObjectId(id)) return null;
+    // Condition and decrement happen in one operation on one document, so it is atomic.
+    const doc = await EventModel.findOneAndUpdate(
+      { _id: id, dateTime: { $gt: now }, seatsAvailable: { $gte: tickets } },
+      { $inc: { seatsAvailable: -tickets } },
+      { new: true },
+    );
+    return doc ? toStoredEvent(doc) : null;
+  }
+
+  async releaseSeats(id: string, tickets: number) {
+    await EventModel.updateOne({ _id: id }, { $inc: { seatsAvailable: tickets } });
   }
 }
