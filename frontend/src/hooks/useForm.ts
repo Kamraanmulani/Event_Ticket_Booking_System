@@ -10,6 +10,8 @@ interface FormOptions<Values> {
 export function useForm<Values extends Record<string, string>>(options: FormOptions<Values>) {
   const [values, setValues] = useState(options.initialValues);
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,7 +23,19 @@ export function useForm<Values extends Record<string, string>>(options: FormOpti
       event.currentTarget.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
-    await options.onSubmit(values);
+    await send();
+  }
+
+  async function send() {
+    setServerError(null);
+    setSubmitting(true);
+    try {
+      await options.onSubmit(values);
+    } catch (error) {
+      setServerError(error instanceof Error ? error.message : 'Something went wrong');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   /** Spread onto a FormField to bind it to the value of the same name. */
@@ -37,5 +51,5 @@ export function useForm<Values extends Record<string, string>>(options: FormOpti
     };
   }
 
-  return { handleSubmit, fieldProps };
+  return { handleSubmit, fieldProps, serverError, isSubmitting };
 }
