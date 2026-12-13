@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { TicketEvent } from '../../types/event';
 import { EventCard } from './EventCard';
 import { EventCardSkeleton } from './EventCardSkeleton';
@@ -18,15 +17,13 @@ export function EventGrid({ events }: { events: TicketEvent[] }) {
 }
 
 export function EventGridSkeleton() {
-  const placeholders: ReactNode[] = Array.from({ length: 6 }, (_, index) => (
-    <EventCardSkeleton key={index} />
-  ));
-
   return (
     <div role="status">
       <span className="sr-only">Loading events…</span>
       <div aria-hidden="true" className={gridClass}>
-        {placeholders}
+        {Array.from({ length: 6 }, (_, index) => (
+          <EventCardSkeleton key={index} />
+        ))}
       </div>
     </div>
   );
