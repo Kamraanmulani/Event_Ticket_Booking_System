@@ -83,3 +83,21 @@ describe('restoring a session after a reload', () => {
     expect(localStorage).toHaveLength(0);
   });
 });
+
+describe('registering', () => {
+  it('creates the account and then logs in', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(normalUser, 201))
+      .mockResolvedValueOnce(jsonResponse(session));
+    const { result } = renderAuth();
+
+    await act(() => result.current.register('Asha', 'asha@example.com', 'secret-password'));
+
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: 'http://localhost:4000/api/auth/register',
+      body: '{"name":"Asha","email":"asha@example.com","password":"secret-password"}',
+    });
+    expect(sentRequest(fetchMock, 1).url).toBe('http://localhost:4000/api/auth/login');
+    expect(result.current.user).toEqual(normalUser);
+  });
+});
