@@ -1,0 +1,30 @@
+/*
+ * The design tokens. Tailwind v4 is configured in CSS: every value here becomes a utility
+ * (bg-ink, text-brand, rounded-ticket, font-display). Components use these, never raw values.
+ */
+@theme {
+  /* Stage-night indigo for text and the header, ultramarine for actions, marquee marigold for accents. */
+  --color-ink: #1b1440;
+  --color-muted: #56537a;
+  --color-paper: #f4f4fb;
+  --color-surface: #ffffff;
+  --color-line: #dcdbec;
+  --color-brand: #4a35d6;
+  --color-brand-strong: #3524ad;
+  --color-brand-soft: #ebe8ff;
+  --color-accent: #ffb224;
+  --color-success: #146c43;
+  --color-danger: #b4232c;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* One 4px step drives every margin, padding and gap. */
+  --spacing: 0.25rem;
+  --container-page: 72rem;
+
+  --radius-control: 0.5rem;
+  --radius-ticket: 1rem;
+
+  --shadow-lift: 0 18px 40px -24px rgb(27 20 64 / 0.45);
+}

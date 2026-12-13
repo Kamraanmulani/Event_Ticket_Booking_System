@@ -33,7 +33,11 @@ Do these test-first with separate test / feat / refactor commits: API client, au
 
 ## Commands
 
-Fill these in once `package.json` exists: `npm run dev`, `npm test`, `npm run test:coverage`, `npm run build`.
+- `npm run dev` – start on http://localhost:5173
+- `npm test` / `npm run test:watch` – run the tests
+- `npm run test:coverage` – tests with coverage
+- `npm run build` – type-check and build to `dist/`
+- `npm run lint` / `npm run format` – ESLint / Prettier
 
 ## Done means
 

@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import './styles/theme.css';
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+/*
+ * The signature detail: the perforated line that separates a ticket from its stub,
+ * with a notch bitten out of each end. Put it on the stub, inside a relative parent.
+ */
+@utility ticket-tear {
+  position: relative;
+  border-top: 2px dashed var(--color-line);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -0.8125rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--color-paper);
+  }
+
+  &::before {
+    left: -0.75rem;
+  }
+
+  &::after {
+    right: -0.75rem;
+  }
+}
