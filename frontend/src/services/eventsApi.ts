@@ -1,4 +1,6 @@
 import type { TicketEvent } from '../types/event';
 import type { ApiClient } from './apiClient';
 
-export const listUpcoming = (api: ApiClient) => api.get<TicketEvent[]>('/api/events');
+/** Upcoming events: all of them, or those matching a search query string. */
+export const listEvents = (api: ApiClient, query: string) =>
+  api.get<TicketEvent[]>(query ? `/api/events/search?${query}` : '/api/events');

@@ -6,29 +6,30 @@ import type { TicketEvent } from '../types/event';
 type Outcome = { status: 'ready'; events: TicketEvent[] } | { status: 'error'; message: string };
 type EventsState = Outcome | { status: 'loading' };
 
-export function useEvents() {
+export function useEvents(query: string) {
   const { api } = useAuth();
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ attempt: number; outcome: Outcome }>();
+  const [result, setResult] = useState<{ request: string; outcome: Outcome }>();
+  const request = `${attempt}?${query}`;
 
   useEffect(() => {
     let isCurrent = true;
     const settle = (outcome: Outcome) => {
-      if (isCurrent) setResult({ attempt, outcome });
+      if (isCurrent) setResult({ request, outcome });
     };
-    eventsApi.listUpcoming(api).then(
+    eventsApi.listEvents(api, query).then(
       (events) => settle({ status: 'ready', events }),
       (error: Error) => settle({ status: 'error', message: error.message }),
     );
     return () => {
       isCurrent = false;
     };
-  }, [api, attempt]);
+  }, [api, query, request]);
 
   const retry = useCallback(() => setAttempt((current) => current + 1), []);
 
-  // A result from an earlier attempt means the latest one is still loading.
-  const state: EventsState = result?.attempt === attempt ? result.outcome : { status: 'loading' };
+  // A result for an earlier search or attempt means the latest one is still loading.
+  const state: EventsState = result?.request === request ? result.outcome : { status: 'loading' };
 
   return { state, retry };
 }
