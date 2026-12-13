@@ -8,3 +8,6 @@ export const listEvents = (api: ApiClient, query: string) =>
 const eventPath = (id: string) => `/api/events/${encodeURIComponent(id)}`;
 
 export const deleteEvent = (api: ApiClient, id: string) => api.delete(eventPath(id));
+
+export const addSeats = (api: ApiClient, id: string, seats: number) =>
+  api.post<TicketEvent>(`${eventPath(id)}/add-seats`, { seats });
