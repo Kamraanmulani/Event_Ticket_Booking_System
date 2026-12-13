@@ -1,4 +1,5 @@
 import { AuthPanel } from '../components/auth/AuthPanel';
+import { SwitchAuthLink } from '../components/auth/SwitchAuthLink';
 import { FormError } from '../components/ui/FormError';
 import { FormField } from '../components/ui/FormField';
 import { SubmitButton } from '../components/ui/SubmitButton';
@@ -15,7 +16,14 @@ export function LoginPage() {
   });
 
   return (
-    <AuthPanel title="Log in" footer="Book concerts, conferences, sports and theatre.">
+    <AuthPanel
+      title="Log in"
+      footer={
+        <>
+          New here? <SwitchAuthLink to="/register">Create an account</SwitchAuthLink>
+        </>
+      }
+    >
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <FormError message={serverError} />
         <FormField label="Email" type="email" autoComplete="email" {...fieldProps('email')} />

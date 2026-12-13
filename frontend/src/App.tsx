@@ -4,6 +4,7 @@ import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { GuestRoute } from './routes/GuestRoute';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 
@@ -13,6 +14,7 @@ export function App() {
       <Route element={<AppLayout />}>
         <Route element={<GuestRoute />}>
           <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route index element={<Navigate to="/events" replace />} />
