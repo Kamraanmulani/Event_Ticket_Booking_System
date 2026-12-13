@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/layout/PageHeader';
 import { useNavigate } from 'react-router';
 import { EventForm } from '../components/admin/EventForm';
 import { useAuth } from '../context/AuthContext';
@@ -9,10 +10,8 @@ import {
   toEventDetails,
   validateNewEvent,
 } from '../utils/eventForm';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NewEventPage() {
-  usePageTitle('Add event');
   const { api } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -26,7 +25,7 @@ export function NewEventPage() {
 
   return (
     <>
-      <h1 className="mb-8 text-4xl font-extrabold">Add event</h1>
+      <PageHeader title="Add event" />
       <EventForm
         initialValues={emptyEventForm}
         validate={validateNewEvent}

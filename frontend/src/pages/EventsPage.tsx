@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/layout/PageHeader';
 import { BookingModal } from '../components/events/BookingModal';
 import { EventFilters } from '../components/events/EventFilters';
 import { EventGrid, EventGridSkeleton } from '../components/events/EventGrid';
@@ -7,17 +8,14 @@ import { useBooking } from '../hooks/useBooking';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { useEvents } from '../hooks/useEvents';
 import { filterProblem, toSearchQuery } from '../utils/eventQuery';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export function EventsPage() {
-  usePageTitle('Events');
   const { filters, setFilter, clearFilters, clearCount } = useEventFilters();
   const problem = filterProblem(filters);
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold">Events</h1>
-      <p className="mt-2 mb-8 text-muted">Coming up, soonest first.</p>
+      <PageHeader title="Events" description="Coming up, soonest first." />
       <EventFilters
         key={clearCount}
         filters={filters}

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/layout/PageHeader';
 import { Link } from 'react-router';
 import { BookingList, BookingListSkeleton } from '../components/bookings/BookingList';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -5,14 +6,11 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { useCancellation } from '../hooks/useCancellation';
 import { useMyBookings } from '../hooks/useMyBookings';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export function MyBookingsPage() {
-  usePageTitle('My bookings');
   return (
     <>
-      <h1 className="text-4xl font-extrabold">My bookings</h1>
-      <p className="mt-2 mb-8 text-muted">Newest first.</p>
+      <PageHeader title="My bookings" description="Newest first." />
       <Bookings />
     </>
   );

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/layout/PageHeader';
 import { Link } from 'react-router';
 import { AddSeatsDialog } from '../components/admin/AddSeatsDialog';
 import { AdminEventTable } from '../components/admin/AdminEventTable';
@@ -8,24 +9,22 @@ import { LoadingBlock } from '../components/ui/LoadingBlock';
 import { useEventDeletion } from '../hooks/useEventDeletion';
 import { useEvents } from '../hooks/useEvents';
 import { useSeatAddition } from '../hooks/useSeatAddition';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export function AdminEventsPage() {
-  usePageTitle('Manage events');
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-extrabold">Manage events</h1>
-          <p className="mt-2 text-muted">Upcoming events, soonest first.</p>
-        </div>
-        <Link
-          to="/admin/events/new"
-          className="rounded-control bg-brand px-5 py-2.5 font-semibold text-surface hover:bg-brand-strong"
-        >
-          Add event
-        </Link>
-      </div>
+      <PageHeader
+        title="Manage events"
+        description="Upcoming events, soonest first."
+        action={
+          <Link
+            to="/admin/events/new"
+            className="rounded-control bg-brand px-5 py-2.5 font-semibold text-surface hover:bg-brand-strong"
+          >
+            Add event
+          </Link>
+        }
+      />
       <ManagedEvents />
     </>
   );

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/layout/PageHeader';
 import { Link, useNavigate, useParams } from 'react-router';
 import { EventForm } from '../components/admin/EventForm';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -14,13 +15,11 @@ import {
   toFormValues,
   validateEventDetails,
 } from '../utils/eventForm';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export function EditEventPage() {
-  usePageTitle('Edit event');
   return (
     <>
-      <h1 className="mb-8 text-4xl font-extrabold">Edit event</h1>
+      <PageHeader title="Edit event" />
       <LoadedEvent />
     </>
   );
