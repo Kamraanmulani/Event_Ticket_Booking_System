@@ -163,9 +163,8 @@ The backend's `server.ts` and seed runner are excluded from coverage. Backend te
 ### Tools
 
 - **Claude Code** (Anthropic), for both the backend and the frontend, in separate sessions.
-- Claude also helped me draft the step-by-step prompts.
 
-The prompts are in [plan/](plan/), and project rules for the AI are in the `CLAUDE.md` files. Every AI-assisted commit ends with `Co-authored-by: Claude <noreply@anthropic.com>`; a `commit-msg` hook rejects commits without it.
+Project rules for the AI are in the `CLAUDE.md` files. Every AI-assisted commit ends with `Co-authored-by: Claude <noreply@anthropic.com>`; a `commit-msg` hook rejects commits without it.
 
 ### How I used it at each stage
 

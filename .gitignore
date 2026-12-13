@@ -25,5 +25,5 @@ Thumbs.db
 # local Claude settings
 .claude/settings.local.json
 
-# private planning notes (the prompts themselves stay tracked)
-plan/README.md
+# private planning notes
+plan/

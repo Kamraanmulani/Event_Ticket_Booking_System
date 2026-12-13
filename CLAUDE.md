@@ -8,7 +8,6 @@ Full-stack TDD kata for a job assessment. A backend REST API (`backend/`) and a 
 - `frontend/` – React + TypeScript + Vite, Tailwind CSS, Vitest + React Testing Library
 - `prompts/` – raw AI chat history for every session used. Never edit or summarise these files.
 - `docs/` – screenshots and extra documentation
-- `plan/` – the prompts used to drive the sessions
 - `docker-compose.yml` – local MongoDB (`docker compose up -d`)
 
 Each side has its own `CLAUDE.md` with commands and conventions. Work only in the folder your session was started for, and when committing, add only that folder's files.
