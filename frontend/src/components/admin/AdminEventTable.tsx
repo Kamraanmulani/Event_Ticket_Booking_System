@@ -19,7 +19,7 @@ export function AdminEventTable({ events, onAddSeats, onDelete }: AdminEventTabl
       role="region"
       aria-label="Events table"
       tabIndex={0}
-      className="overflow-x-auto rounded-ticket bg-surface shadow-lift"
+      className="relative overflow-x-auto rounded-ticket bg-surface shadow-lift"
     >
       <table className="w-full text-left text-sm">
         <thead className="border-b-2 border-line">
